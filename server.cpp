@@ -34,7 +34,7 @@ int main(int argc, char* argv[])
     }
 
     while (true) {
-        Socket client_socket = accept(server_socket.get(), NULL, NULL);
+        Socket client_socket = accept(server_socket.get(), nullptr, nullptr);
         if (client_socket.get() == -1) {
             perror("accept");
             continue;
@@ -84,5 +84,3 @@ int main(int argc, char* argv[])
         }
     }
 }
-
-// fcntl ioctl lseek pread readv fread

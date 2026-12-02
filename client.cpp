@@ -22,7 +22,7 @@ int main(int argc, char* argv[])
     sockaddr_in addr {};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(8080);
-    if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) == -1) {
+    if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) != 1) {
         perror("inet_pton");
         return 1;
     }
@@ -31,15 +31,21 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    char* type_str = argv[1];
-    int type = std::atoi(type_str);
-    type = htonl(type);
-    char* type_bytes = reinterpret_cast<char*>(type);
-    if (write(sock, type_bytes, 4) == -1) {
+    int payload_len = strlen(argv[2]);
+    payload_len = htonl(payload_len);
+    int bytes_written = write(sock, &payload_len, sizeof(payload_len));
+    if (bytes_written == -1) {
         perror("write");
         return 1;
     }
-    if (write(sock, argv[2], strlen(argv[2])) == -1) {
+    std::cout << bytes_written << " bytes written\n";
+    int type = std::atoi(argv[1]);
+    type = htonl(type);
+    if (write(sock, &type, sizeof(type)) == -1) {
+        perror("write");
+        return 1;
+    }
+    if (write(sock, argv[2], payload_len) == -1) {
         perror("write");
         return 1;
     }
