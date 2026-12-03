@@ -1,15 +1,53 @@
 #include "socket.h"
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <format>
 #include <iostream>
 #include <netinet/in.h>
+#include <stdexcept>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
 
 const int port = 8080;
+
+void handle_message(const Socket& client_socket)
+{
+    std::string payload_len_str = client_socket.read(4);
+    int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
+    *payload_len = ntohl(*payload_len);
+
+    std::string msg_type = client_socket.read(1);
+    if (msg_type == "x") { // conn closed
+        throw SocketConnClosed("handle_message");
+    }
+
+    std::string payload = client_socket.read(*payload_len);
+    std::string res = std::format("len: {}, type: {}, payload: {}", *payload_len, msg_type, payload);
+    std::cout << res << '\n';
+
+    client_socket.write(res);
+}
+
+void handle_client(const Socket& server_socket)
+{
+    Socket client_socket = accept(server_socket.get(), nullptr, nullptr);
+    if (client_socket.get() == -1) {
+        throw std::runtime_error(strerror(errno));
+    }
+
+    while (true) {
+        try {
+            handle_message(client_socket);
+        } catch (const SocketConnClosed& e) {
+            break;
+        } catch (const std::runtime_error& e) {
+            std::cerr << e.what();
+        }
+    }
+}
 
 int main(int argc, char* argv[])
 {
@@ -34,57 +72,10 @@ int main(int argc, char* argv[])
     }
 
     while (true) {
-        Socket client_socket = accept(server_socket.get(), nullptr, nullptr);
-        if (client_socket.get() == -1) {
-            perror("accept");
-            continue;
-        }
-
-        while (true) {
-            std::string payload_len_str(4, '\0');
-            ssize_t bytes_read = read(
-                client_socket.get(),
-                const_cast<char*>(payload_len_str.c_str()),
-                payload_len_str.size());
-            if (bytes_read == -1) {
-                perror("read");
-                continue;
-            }
-            if (bytes_read == 0) {
-                break;
-            }
-
-            int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
-            *payload_len = ntohl(*payload_len);
-
-            char msg_type;
-            bytes_read = read(client_socket.get(), &msg_type, 1);
-            if (bytes_read == -1) {
-                perror("read");
-                continue;
-            }
-            if (bytes_read == 0 || msg_type == 'x') {
-                break;
-            }
-
-            std::string payload(*payload_len, '\0'); // try std::vector instead
-            bytes_read = read(client_socket.get(), const_cast<char*>(payload.c_str()), payload.size());
-            if (bytes_read == -1) {
-                perror("read");
-                continue;
-            }
-            if (bytes_read == 0) {
-                break;
-            }
-
-            std::string res = std::format("len: {}, type: {}, payload: {}", *payload_len, msg_type, std::string(payload));
-            std::cout << "res: " << res << '\n';
-
-            ssize_t bytes_sent = send(client_socket.get(), res.c_str(), res.size(), 0);
-            if (bytes_sent == -1) {
-                perror("send");
-                continue;
-            }
+        try {
+            handle_client(server_socket);
+        } catch (const std::runtime_error& e) {
+            std::cerr << e.what();
         }
     }
 }
