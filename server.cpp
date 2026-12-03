@@ -1,9 +1,9 @@
 #include "socket.h"
-#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <iostream>
 #include <netinet/in.h>
 #include <string>
 #include <sys/socket.h>
@@ -44,37 +44,38 @@ int main(int argc, char* argv[])
             char payload_len_str[4];
             ssize_t bytes_read = read(client_socket.get(), payload_len_str, 4);
             if (bytes_read == -1) {
-                perror("recv");
+                perror("read");
                 continue;
             }
             if (bytes_read == 0) {
                 break;
             }
 
-            int payload_len = std::atoi(payload_len_str);
-            payload_len = ntohl(payload_len);
+            int* payload_len = reinterpret_cast<int*>(payload_len_str);
+            *payload_len = ntohl(*payload_len);
 
             char msg_type;
             bytes_read = read(client_socket.get(), &msg_type, 1);
             if (bytes_read == -1) {
-                perror("recv");
+                perror("read");
                 continue;
             }
             if (bytes_read == 0 || msg_type == 'x') {
                 break;
             }
 
-            char payload[payload_len];
-            bytes_read = read(client_socket.get(), payload, payload_len);
+            char payload[*payload_len];
+            bytes_read = read(client_socket.get(), payload, *payload_len);
             if (bytes_read == -1) {
-                perror("recv");
+                perror("read");
                 continue;
             }
             if (bytes_read == 0) {
                 break;
             }
 
-            std::string res = std::format("len: {}, type: {}", payload_len, msg_type);
+            std::string res = std::format("len: {}, type: {}, payload: {}", *payload_len, msg_type, std::string(payload));
+            std::cout << "res: " << res << '\n';
 
             ssize_t bytes_sent = send(client_socket.get(), res.c_str(), res.size(), 0);
             if (bytes_sent == -1) {
