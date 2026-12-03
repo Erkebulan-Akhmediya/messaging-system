@@ -1,3 +1,4 @@
+#include "socket.h"
 #include <arpa/inet.h>
 #include <cstdint>
 #include <cstdio>
@@ -15,8 +16,8 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
-    if (sock == -1) {
+    Socket sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (sock.get() == -1) {
         perror("socket");
         return 1;
     }
@@ -27,7 +28,7 @@ int main(int argc, char* argv[])
         perror("inet_pton");
         return 1;
     }
-    if (connect(sock, (sockaddr*)&addr, sizeof(addr)) == -1) {
+    if (connect(sock.get(), (sockaddr*)&addr, sizeof(addr)) == -1) {
         perror("connect");
         return 1;
     }
@@ -35,18 +36,18 @@ int main(int argc, char* argv[])
     std::cout << argv[0] << ' ' << argv[1] << ' ' << argv[2] << '\n';
     uint32_t payload_len = strlen(argv[2]);
     uint32_t payload_len_net = htonl(payload_len);
-    int bytes_written = write(sock, &payload_len_net, 4);
+    int bytes_written = write(sock.get(), &payload_len_net, 4);
     if (bytes_written == -1) {
         perror("write");
         return 1;
     }
     std::cout << bytes_written << " bytes written\n";
     char* type = argv[1];
-    if (write(sock, type, 1) == -1) {
+    if (write(sock.get(), type, 1) == -1) {
         perror("write");
         return 1;
     }
-    if (write(sock, argv[2], payload_len) == -1) {
+    if (write(sock.get(), argv[2], payload_len) == -1) {
         perror("write");
         return 1;
     }

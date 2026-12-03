@@ -41,8 +41,11 @@ int main(int argc, char* argv[])
         }
 
         while (true) {
-            char payload_len_str[4];
-            ssize_t bytes_read = read(client_socket.get(), payload_len_str, 4);
+            std::string payload_len_str(4, '\0');
+            ssize_t bytes_read = read(
+                client_socket.get(),
+                const_cast<char*>(payload_len_str.c_str()),
+                payload_len_str.size());
             if (bytes_read == -1) {
                 perror("read");
                 continue;
@@ -51,7 +54,7 @@ int main(int argc, char* argv[])
                 break;
             }
 
-            int* payload_len = reinterpret_cast<int*>(payload_len_str);
+            int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
             *payload_len = ntohl(*payload_len);
 
             char msg_type;
@@ -64,8 +67,8 @@ int main(int argc, char* argv[])
                 break;
             }
 
-            char payload[*payload_len];
-            bytes_read = read(client_socket.get(), payload, *payload_len);
+            std::string payload(*payload_len, '\0'); // try std::vector instead
+            bytes_read = read(client_socket.get(), const_cast<char*>(payload.c_str()), payload.size());
             if (bytes_read == -1) {
                 perror("read");
                 continue;
