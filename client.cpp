@@ -6,16 +6,12 @@
 #include <cstring>
 #include <iostream>
 #include <netinet/in.h>
+#include <string>
 #include <sys/socket.h>
 #include <unistd.h>
 
-int main(int argc, char* argv[])
+int main()
 {
-    if (argc < 3) {
-        std::cout << "usage: client [type] [payload]\n";
-        return 1;
-    }
-
     Socket sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock.get() == -1) {
         perror("socket");
@@ -33,22 +29,23 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    std::cout << argv[0] << ' ' << argv[1] << ' ' << argv[2] << '\n';
-    uint32_t payload_len = strlen(argv[2]);
-    uint32_t payload_len_net = htonl(payload_len);
-    int bytes_written = write(sock.get(), &payload_len_net, 4);
-    if (bytes_written == -1) {
-        perror("write");
-        return 1;
-    }
-    std::cout << bytes_written << " bytes written\n";
-    char* type = argv[1];
-    if (write(sock.get(), type, 1) == -1) {
-        perror("write");
-        return 1;
-    }
-    if (write(sock.get(), argv[2], payload_len) == -1) {
-        perror("write");
-        return 1;
+    while (true) {
+        char type;
+        std::string payload;
+        std::cin >> type >> payload;
+        uint32_t payload_len_net = htonl(payload.size());
+        int bytes_written = write(sock.get(), &payload_len_net, 4);
+        if (bytes_written == -1) {
+            perror("write");
+            return 1;
+        }
+        if (write(sock.get(), &type, 1) == -1) {
+            perror("write");
+            return 1;
+        }
+        if (write(sock.get(), payload.c_str(), payload.size()) == -1) {
+            perror("write");
+            return 1;
+        }
     }
 }
