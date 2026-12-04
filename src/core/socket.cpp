@@ -1,9 +1,20 @@
 #include "socket/socket.h"
 #include <cerrno>
 #include <cstring>
+#include <netinet/in.h>
+#include <stdexcept>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <arpa/inet.h>
+
+Socket::Socket()
+    : m_fd(socket(AF_INET, SOCK_STREAM, 0))
+{
+    if (m_fd == -1) {
+        throw std::runtime_error(strerror(errno));
+    }
+}
 
 Socket::Socket(int fd)
     : m_fd(fd)
@@ -19,9 +30,7 @@ std::string Socket::read(int byte_count) const
 {
     std::string buf(byte_count, '\0');
 
-    // had to use recv to avoid naming collisions
-    // TODO: check if it is possible to use read sys call anyways
-    ssize_t bytes_read = recv(m_fd, const_cast<char*>(buf.c_str()), buf.size(), 0);
+    ssize_t bytes_read = ::read(m_fd, const_cast<char*>(buf.c_str()), buf.size());
     if (bytes_read == -1) {
         throw std::runtime_error(strerror(errno));
     }
@@ -41,9 +50,43 @@ int Socket::write(const std::string& data) const
     return bytes_sent;
 }
 
-int Socket::get() const
+void Socket::bind(int port) const
 {
-    return m_fd;
+    sockaddr_in addr;
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    addr.sin_addr.s_addr = INADDR_ANY;
+    if (::bind(m_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
+        throw std::runtime_error(strerror(errno));
+    }
+}
+
+void Socket::listen() const
+{
+    if (::listen(m_fd, 21) == -1) {
+        throw std::runtime_error(strerror(errno));
+    }
+}
+
+Socket Socket::accept() const
+{
+    Socket socket = ::accept(m_fd, nullptr, nullptr);
+    if (socket.m_fd == -1) {
+        throw std::runtime_error(strerror(errno));
+    }
+    return socket;
+}
+
+void Socket::connect(int port) const {
+	sockaddr_in addr {};
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(port);
+    if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) != 1) {
+    	throw std::runtime_error(strerror(errno));
+    }
+    if (::connect(m_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
+    	throw std::runtime_error(strerror(errno));
+    }
 }
 
 SocketConnClosed::SocketConnClosed(const std::string& msg)

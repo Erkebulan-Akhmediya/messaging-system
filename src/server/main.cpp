@@ -33,11 +33,7 @@ void handle_message(const Socket& client_socket)
 
 void handle_client(const Socket& server_socket)
 {
-    Socket client_socket = accept(server_socket.get(), nullptr, nullptr);
-    if (client_socket.get() == -1) {
-        throw std::runtime_error(strerror(errno));
-    }
-
+    Socket client_socket = server_socket.accept();
     while (true) {
         try {
             handle_message(client_socket);
@@ -51,25 +47,9 @@ void handle_client(const Socket& server_socket)
 
 int main(int argc, char* argv[])
 {
-    Socket server_socket = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_socket.get() == -1) {
-        perror("socket");
-        return 1;
-    }
-
-    sockaddr_in addr;
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(port);
-    addr.sin_addr.s_addr = INADDR_ANY;
-    if (bind(server_socket.get(), (sockaddr*)&addr, sizeof(addr)) == -1) {
-        perror("bind");
-        return 1;
-    }
-
-    if (listen(server_socket.get(), 21) == -1) {
-        perror("listen");
-        return 1;
-    }
+    Socket server_socket;
+    server_socket.bind(port);
+    server_socket.listen();
 
     while (true) {
         try {
