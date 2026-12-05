@@ -4,11 +4,13 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <functional>
 #include <iostream>
 #include <netinet/in.h>
 #include <stdexcept>
 #include <string>
 #include <sys/socket.h>
+#include <thread>
 #include <unistd.h>
 
 const int port = 8080;
@@ -31,9 +33,8 @@ void handle_message(const Socket& client_socket)
     client_socket.write(res);
 }
 
-void handle_client(const Socket& server_socket)
+void handle_client(const Socket& client_socket)
 {
-    Socket client_socket = server_socket.accept();
     while (true) {
         try {
             handle_message(client_socket);
@@ -53,7 +54,9 @@ int main(int argc, char* argv[])
 
     while (true) {
         try {
-            handle_client(server_socket);
+            Socket client_socket = server_socket.accept();
+            std::thread thread(handle_client, std::ref(client_socket));
+            thread.detach();
         } catch (const std::runtime_error& e) {
             std::cerr << e.what();
         }

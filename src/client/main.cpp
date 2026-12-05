@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <exception>
 #include <iostream>
 #include <netinet/in.h>
 #include <string>
@@ -16,13 +17,18 @@ int main()
     socket.connect(8080);
 
     while (true) {
-        char type;
-        std::string payload;
-        std::cin >> type >> payload;
-        uint32_t payload_len = htonl(payload.size());
-        char* payload_len_bytes = reinterpret_cast<char*>(&payload_len);
-        socket.write({ payload_len_bytes, 4 });
-        socket.write({ &type, 1 });
-        socket.write(payload);
+        try {
+            char type;
+            std::string payload;
+            std::cin >> type >> payload;
+            uint32_t payload_len = htonl(payload.size());
+            char* payload_len_bytes = reinterpret_cast<char*>(&payload_len);
+            socket.write({ payload_len_bytes, 4 });
+            socket.write({ &type, 1 });
+            socket.write(payload);
+            socket.read(4 + 1 + payload.size());
+        } catch (const std::exception& e) {
+            std::cerr << e.what();
+        }
     }
 }
