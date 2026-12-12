@@ -1,4 +1,5 @@
 #include "socket/socket.h"
+#include <arpa/inet.h>
 #include <cerrno>
 #include <cstring>
 #include <netinet/in.h>
@@ -6,7 +7,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <arpa/inet.h>
+#include <utility>
 
 Socket::Socket()
     : m_fd(socket(AF_INET, SOCK_STREAM, 0))
@@ -21,8 +22,15 @@ Socket::Socket(int fd)
 {
 }
 
+Socket::Socket(Socket&& socket)
+    : m_fd(std::exchange(socket.m_fd, -1))
+{
+}
+
 Socket::~Socket()
 {
+    if (m_fd == -1)
+        return;
     close(m_fd);
 }
 
@@ -52,6 +60,10 @@ int Socket::write(const std::string& data) const
 
 void Socket::bind(int port) const
 {
+    // make the socket re-use port when re-starting
+    int opt = 1;
+    setsockopt(m_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
     sockaddr_in addr;
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
@@ -77,15 +89,16 @@ Socket Socket::accept() const
     return socket;
 }
 
-void Socket::connect(int port) const {
-	sockaddr_in addr {};
+void Socket::connect(int port) const
+{
+    sockaddr_in addr {};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     if (inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) != 1) {
-    	throw std::runtime_error(strerror(errno));
+        throw std::runtime_error(strerror(errno));
     }
     if (::connect(m_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
-    	throw std::runtime_error(strerror(errno));
+        throw std::runtime_error(strerror(errno));
     }
 }
 

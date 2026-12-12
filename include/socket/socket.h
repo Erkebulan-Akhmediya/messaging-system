@@ -2,13 +2,14 @@
 
 #include <stdexcept>
 #include <string>
+
 class Socket {
 public:
     Socket();
     ~Socket();
     Socket(const Socket&) = delete;
     Socket& operator=(const Socket&) = delete;
-    Socket(Socket&& socket) = default;
+    Socket(Socket&& socket);
 
     // reads bytes_count number of bytes from the socket and returns a string
     std::string read(int byte_count) const;
@@ -31,7 +32,7 @@ public:
 private:
     Socket(int fd);
 
-    const int m_fd;
+    int m_fd;
 };
 
 struct SocketConnClosed : public std::runtime_error {

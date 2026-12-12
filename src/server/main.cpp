@@ -4,7 +4,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
-#include <functional>
 #include <iostream>
 #include <netinet/in.h>
 #include <stdexcept>
@@ -33,7 +32,7 @@ void handle_message(const Socket& client_socket)
     client_socket.write(res);
 }
 
-void handle_client(const Socket& client_socket)
+void handle_client(Socket client_socket)
 {
     while (true) {
         try {
@@ -55,7 +54,7 @@ int main(int argc, char* argv[])
     while (true) {
         try {
             Socket client_socket = server_socket.accept();
-            std::thread thread(handle_client, std::ref(client_socket));
+            std::thread thread(handle_client, std::move(client_socket));
             thread.detach();
         } catch (const std::runtime_error& e) {
             std::cerr << e.what();
