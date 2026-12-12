@@ -50,12 +50,15 @@ std::string Socket::read(int byte_count) const
 
 int Socket::write(const std::string& data) const
 {
-    // TODO: use loop in case if data was sent partially
-    auto bytes_sent = send(m_fd, data.c_str(), data.size(), 0);
-    if (bytes_sent == -1) {
-        throw std::runtime_error(strerror(errno));
+    ssize_t total_bytes_sent = 0;
+    while (total_bytes_sent < data.size()) {
+        ssize_t bytes_sent = ::write(m_fd, data.c_str(), data.size());
+        if (bytes_sent == -1) {
+            throw std::runtime_error(strerror(errno));
+        }
+        total_bytes_sent += bytes_sent;
     }
-    return bytes_sent;
+    return total_bytes_sent;
 }
 
 void Socket::bind(int port) const
@@ -100,6 +103,16 @@ void Socket::connect(int port) const
     if (::connect(m_fd, (sockaddr*)&addr, sizeof(addr)) == -1) {
         throw std::runtime_error(strerror(errno));
     }
+}
+
+int Socket::get() const
+{
+    return m_fd;
+}
+
+void Socket::reset()
+{
+    m_fd = -1;
 }
 
 SocketConnClosed::SocketConnClosed(const std::string& msg)

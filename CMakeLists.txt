@@ -10,9 +10,18 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_library(socket src/core/socket.cpp)
 target_include_directories(socket PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
-# server executable
-add_executable(server src/server/main.cpp)
-target_link_libraries(server PRIVATE socket)
+# handler library
+add_library(handler src/core/handler.cpp)
+target_link_libraries(handler PRIVATE socket)
+target_include_directories(socket PUBLIC ${PROJECT_SOURCE_DIR}/include)
+
+# threads server executable
+add_executable(threads src/server/threads/main.cpp)
+target_link_libraries(threads PRIVATE handler socket)
+
+# epoll server executable
+add_executable(epoll src/server/epoll/main.cpp)
+target_link_libraries(epoll PRIVATE handler socket)
 
 # client executable
 add_executable(client src/client/main.cpp)

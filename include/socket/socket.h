@@ -6,6 +6,7 @@
 class Socket {
 public:
     Socket();
+    Socket(int fd);
     ~Socket();
     Socket(const Socket&) = delete;
     Socket& operator=(const Socket&) = delete;
@@ -29,9 +30,11 @@ public:
     // convenience wrapper around connect sys call
     void connect(int port) const;
 
-private:
-    Socket(int fd);
+    int get() const;
 
+    void reset();
+
+private:
     int m_fd;
 };
 

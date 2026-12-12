@@ -1,36 +1,15 @@
+#include "handler/handler.h"
 #include "socket/socket.h"
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <format>
 #include <iostream>
 #include <netinet/in.h>
 #include <stdexcept>
-#include <string>
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
-
-const int port = 8080;
-
-void handle_message(const Socket& client_socket)
-{
-    std::string payload_len_str = client_socket.read(4);
-    int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
-    *payload_len = ntohl(*payload_len);
-
-    std::string msg_type = client_socket.read(1);
-    if (msg_type == "x") { // conn closed
-        throw SocketConnClosed("handle_message");
-    }
-
-    std::string payload = client_socket.read(*payload_len);
-    std::string res = std::format("len: {}, type: {}, payload: {}", *payload_len, msg_type, payload);
-    std::cout << res << '\n';
-
-    client_socket.write(res);
-}
 
 void handle_client(Socket client_socket)
 {
@@ -47,6 +26,21 @@ void handle_client(Socket client_socket)
 
 int main(int argc, char* argv[])
 {
+    if (argc < 2) {
+        std::cout << "usage: <path/to/bin> <port>\n";
+        return 0;
+    }
+    char* port_str = argv[1];
+    if (strcmp(port_str, "0") == 0) {
+        std::cout << "port cannot be zero\n";
+        return 0;
+    }
+    int port = std::atoi(port_str);
+    if (port == 0) {
+        std::perror("atoi");
+        return 1;
+    }
+
     Socket server_socket;
     server_socket.bind(port);
     server_socket.listen();
