@@ -115,6 +115,16 @@ void Socket::reset()
     m_fd = -1;
 }
 
+WeakSocket::WeakSocket(int fd)
+    : Socket(fd)
+{
+}
+
+WeakSocket::~WeakSocket()
+{
+    reset();
+}
+
 SocketConnClosed::SocketConnClosed(const std::string& msg)
     : std::runtime_error(msg)
 {

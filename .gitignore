@@ -3,3 +3,4 @@
 experiment
 .clangd
 build
+**/node_modules

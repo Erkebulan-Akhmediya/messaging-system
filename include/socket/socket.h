@@ -38,6 +38,12 @@ private:
     int m_fd;
 };
 
+class WeakSocket : public Socket {
+public:
+    WeakSocket(int fd);
+    ~WeakSocket();
+};
+
 struct SocketConnClosed : public std::runtime_error {
     SocketConnClosed(const std::string& msg);
 };

@@ -41,7 +41,7 @@ void wait_event(int epoll_fd)
             for (int i = 0; i < event_count; ++i) {
                 const epoll_event event = events[i];
                 EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
-                Socket client_socket = payload.fd;
+                WeakSocket client_socket = payload.fd;
                 if ((event.events & EPOLLIN) == EPOLLIN) {
                     Message message = read_message(client_socket);
                     epoll_event event_upd = { .events = EPOLLIN | EPOLLOUT };
