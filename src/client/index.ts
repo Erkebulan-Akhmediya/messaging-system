@@ -1,4 +1,10 @@
 async function main() {
+    for (let i = 0; i < 10; i++) {
+      await emulateClient(i)
+  }
+}
+
+async function emulateClient(clientId: number) {
     const socket = await Bun.connect({
         hostname: "127.0.0.1",
         port: Number(Bun.argv[2]),
@@ -20,9 +26,9 @@ async function main() {
     const payload = "test";
     const buf = Buffer.alloc(4 + 1 + payload.length);
     buf.writeInt32BE(payload.length);
-    buf.write("a", 4);
+    buf.write(String.fromCharCode('a'.charCodeAt(0) + clientId), 4);
     buf.write(payload, 5);
-    socket.write(buf);
+    setInterval(() => { socket.write(buf) }, 500);
 }
 
 main();

@@ -24,7 +24,7 @@ public:
     // convenience wrapper around listen sys call
     void listen() const;
 
-    // convenience wrapper around accept sys call
+    // convenience wrappers around accept sys call
     Socket accept() const;
 
     // convenience wrapper around connect sys call

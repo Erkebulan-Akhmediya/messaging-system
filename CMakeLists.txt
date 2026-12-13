@@ -20,7 +20,11 @@ add_executable(threads src/server/threads/main.cpp)
 target_link_libraries(threads PRIVATE handler socket)
 
 # epoll server executable
-add_executable(epoll src/server/epoll/main.cpp)
+add_executable(epoll
+  src/server/epoll/main.cpp
+  src/server/epoll/server.h
+  src/server/epoll/server.cpp
+)
 target_link_libraries(epoll PRIVATE handler socket)
 
 # client executable
