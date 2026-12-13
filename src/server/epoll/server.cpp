@@ -5,23 +5,17 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <iostream>
-#include <stdexcept>
 #include <sys/epoll.h>
 #include <unistd.h>
 
 Server::Server()
+    : m_epoll()
 {
-    m_epoll_fd = epoll_create(10);
-    if (m_epoll_fd == -1) {
-        throw std::runtime_error(std::strerror(errno));
-    }
 }
 
-Server::~Server()
-{
-    close(m_epoll_fd);
-}
+Server::~Server() { }
 
 void Server::listen(int port)
 {
@@ -30,17 +24,17 @@ void Server::listen(int port)
     server_socket.listen();
 
     while (true) {
-        Socket client_socket = server_socket.accept();
-        int client_fd = client_socket.get();
-        client_socket.reset();
-        epoll_event event {
-            .events = EPOLLIN,
-            .data { .ptr = new EventPayload(client_fd) },
-        };
-        int res = epoll_ctl(m_epoll_fd, EPOLL_CTL_ADD, client_fd, &event);
-        if (res != 0) {
-            std::perror("epoll_ctl");
-            continue;
+        try {
+            Socket client_socket = server_socket.accept();
+            int client_fd = client_socket.get();
+            client_socket.reset();
+            epoll_event event {
+                .events = EPOLLIN,
+                .data { .ptr = new EventPayload(client_fd) },
+            };
+            m_epoll.add(client_fd, &event);
+        } catch (const std::exception& e) {
+            std::cerr << e.what() << '\n';
         }
     }
 }
@@ -50,17 +44,17 @@ void Server::wait_events()
     const int max_events = 10;
     std::array<epoll_event, max_events> events;
     while (true) {
-        int event_count = epoll_wait(m_epoll_fd, events.data(), events.size(), -1);
-        if (event_count == -1) {
-            std::perror("epoll_wait");
-            continue;
-        }
-        for (int i = 0; i < event_count; ++i) {
-            try {
-                handle_event(events[i]);
-            } catch (const std::exception& e) {
-                std::cerr << "handle_event: " << e.what() << '\n';
+        try {
+            int event_count = m_epoll.wait(events.data(), events.size());
+            for (int i = 0; i < event_count; ++i) {
+                try {
+                    handle_event(events[i]);
+                } catch (const std::exception& e) {
+                    std::cerr << "handle_event: " << e.what() << '\n';
+                }
             }
+        } catch (const std::exception& e) {
+            std::cerr << e.what() << '\n';
         }
     }
 }
@@ -88,10 +82,7 @@ void Server::handle_input_event(const EventPayload& payload)
 
     epoll_event event = { .events = EPOLLOUT };
     event.data.ptr = new EventPayload(payload.fd, msg);
-    int res = epoll_ctl(m_epoll_fd, EPOLL_CTL_MOD, payload.fd, &event);
-    if (res == -1) {
-        throw std::runtime_error(std::strerror(errno));
-    }
+    m_epoll.mod(payload.fd, &event);
 }
 
 void Server::handle_output_event(const EventPayload& payload)
@@ -100,13 +91,10 @@ void Server::handle_output_event(const EventPayload& payload)
 
     epoll_event event = { .events = EPOLLIN };
     event.data.ptr = new EventPayload(payload.fd);
-    int res = epoll_ctl(m_epoll_fd, EPOLL_CTL_MOD, payload.fd, &event);
-    if (res == -1) {
-        throw std::runtime_error(std::strerror(errno));
-    }
+    m_epoll.mod(payload.fd, &event);
 }
 
 void Server::handle_close_event(const EventPayload& payload)
 {
-    epoll_ctl(m_epoll_fd, EPOLL_CTL_DEL, payload.fd, nullptr);
+    m_epoll.del(payload.fd);
 }

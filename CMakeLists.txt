@@ -22,6 +22,8 @@ target_link_libraries(threads PRIVATE handler socket)
 # epoll server executable
 add_executable(epoll
   src/server/epoll/main.cpp
+  src/server/epoll/epoll.h
+  src/server/epoll/epoll.cpp
   src/server/epoll/server.h
   src/server/epoll/server.cpp
 )

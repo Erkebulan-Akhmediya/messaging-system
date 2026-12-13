@@ -1,5 +1,6 @@
 #pragma once
 
+#include "epoll.h"
 #include <string>
 #include <sys/epoll.h>
 
@@ -41,5 +42,5 @@ private:
 
     void handle_close_event(const EventPayload& payload);
 
-    int m_epoll_fd;
+    Epoll m_epoll;
 };
