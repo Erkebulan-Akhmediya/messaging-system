@@ -1,11 +1,13 @@
 #include "handler/handler.h"
 #include "socket/socket.h"
 #include <array>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <exception>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <sys/epoll.h>
 #include <thread>
@@ -27,6 +29,53 @@ struct EventPayload {
     }
 };
 
+void handle_input_event(int epoll_fd, const epoll_event& event, const WeakSocket& client_socket, const EventPayload& payload)
+{
+    Message message = read_message(client_socket);
+    std::string msg = std::format("len: {}, type: {}, payload: {}", message.payload.size(), message.type, message.payload);
+    std::cout << msg << '\n';
+
+    epoll_event event_upd = { .events = EPOLLOUT };
+    event_upd.data.ptr = new EventPayload(payload.fd, msg);
+    int res = epoll_ctl(epoll_fd, EPOLL_CTL_MOD, client_socket.get(), &event_upd);
+    if (res == -1) {
+        throw std::runtime_error(std::strerror(errno));
+    }
+}
+
+void handle_output_event(int epoll_fd, const epoll_event& event, const WeakSocket& client_socket, const EventPayload& payload)
+{
+    client_socket.write(payload.msg);
+
+    epoll_event event_upd = { .events = EPOLLIN };
+    event_upd.data.ptr = new EventPayload(payload.fd);
+    int res = epoll_ctl(epoll_fd, EPOLL_CTL_MOD, client_socket.get(), &event_upd);
+    if (res == -1) {
+        throw std::runtime_error(std::strerror(errno));
+    }
+}
+
+void handle_close_event(int epoll_fd, const epoll_event& event, const WeakSocket& client_socket, const EventPayload& payload)
+{
+    epoll_ctl(epoll_fd, EPOLL_CTL_DEL, client_socket.get(), nullptr);
+}
+
+void handle_event(int epoll_fd, const epoll_event& event)
+{
+    EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
+    try {
+        WeakSocket client_socket = payload.fd;
+        if ((event.events & EPOLLIN) == EPOLLIN) {
+            handle_input_event(epoll_fd, event, client_socket, payload);
+        }
+        if ((event.events & EPOLLOUT) == EPOLLOUT) {
+            handle_output_event(epoll_fd, event, client_socket, payload);
+        }
+    } catch (const SocketConnClosed& e) {
+        handle_close_event(epoll_fd, event, payload.fd, payload);
+    }
+}
+
 void wait_event(int epoll_fd)
 {
     const int max_events = 10;
@@ -39,31 +88,15 @@ void wait_event(int epoll_fd)
                 continue;
             }
             for (int i = 0; i < event_count; ++i) {
-                const epoll_event event = events[i];
-                EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
-                WeakSocket client_socket = payload.fd;
-                if ((event.events & EPOLLIN) == EPOLLIN) {
-                    Message message = read_message(client_socket);
-                    epoll_event event_upd = { .events = EPOLLIN | EPOLLOUT };
-                    std::string msg = std::format("len: {}, type: {}, payload: {}", message.payload.size(), message.type, message.payload);
-                    std::cout << msg << '\n';
-                    event_upd.data.ptr = new EventPayload(payload.fd, msg);
-                    int res = epoll_ctl(
-                        epoll_fd,
-                        EPOLL_CTL_MOD,
-                        client_socket.get(),
-                        &event_upd);
-                    if (res == -1) {
-                        std::perror("epoll_ctl");
-                        continue;
-                    }
-                }
-                if ((event.events & EPOLLOUT) == EPOLLOUT) {
-                    client_socket.write(payload.msg);
+                try {
+                    const epoll_event event = events[i];
+                    handle_event(epoll_fd, event);
+                } catch (const std::exception& e) {
+                    std::cerr << e.what() << '\n';
                 }
             }
         } catch (const std::exception& e) {
-            std::cerr << e.what();
+            std::cerr << e.what() << '\n';
         }
     }
 }
@@ -79,7 +112,7 @@ void wait_conn(int port, int epoll_fd)
         int client_fd = client_socket.get();
         client_socket.reset();
         epoll_event event {
-            .events = EPOLLIN | EPOLLOUT,
+            .events = EPOLLIN,
             .data { .ptr = new EventPayload(client_fd) },
         };
         int res = epoll_ctl(epoll_fd, EPOLL_CTL_ADD, client_fd, &event);
