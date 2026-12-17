@@ -13,12 +13,7 @@ async function main() {
         clients.push(emulateClient(i, config.port, config.requests));
     }
     await Promise.all(clients);
-    const requestTimesJSON = JSON.stringify(
-        Object.fromEntries(requestTimes),
-        null,
-        2,
-    );
-    Bun.write("./request_times.json", requestTimesJSON);
+    await prepareResult();
 }
 
 function initConfig(): Config {
@@ -63,7 +58,7 @@ async function emulateClient(
     socket.close();
 }
 
-async function prepareResult() {
+async function prepareResult(): Promise<void> {
     type Request = {
         id: string;
         time: number;
@@ -72,9 +67,9 @@ async function prepareResult() {
     for (const [id, time] of requestTimes) {
         requests.push({ id, time });
     }
-    requests.sort((a, b) => a.time * 1000 - b.time * 1000);
+    requests.sort((a, b) => a.time - b.time);
 
-    await Bun.write("./request_times.json", JSON.stringify(requests));
+    await Bun.write("./request_times.json", JSON.stringify(requests, null, 2));
 }
 
 async function createSocket(port: number): Promise<Bun.Socket> {
