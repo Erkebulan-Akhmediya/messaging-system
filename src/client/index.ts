@@ -4,6 +4,8 @@ type Config = {
     requests: number; // --requests
 };
 
+const requestTimes = new Map<string, number>();
+
 async function main() {
     const config = initConfig();
     const clients: Promise<void>[] = [];
@@ -11,6 +13,12 @@ async function main() {
         clients.push(emulateClient(i, config.port, config.requests));
     }
     await Promise.all(clients);
+    const requestTimesJSON = JSON.stringify(
+        Object.fromEntries(requestTimes),
+        null,
+        2,
+    );
+    Bun.write("./request_times.json", requestTimesJSON);
 }
 
 function initConfig(): Config {
@@ -44,8 +52,8 @@ async function emulateClient(
     requests: number,
 ): Promise<void> {
     const socket = await createSocket(port);
-    const message = createMessage(clientId);
     for (let i = 0; i < requests; i++) {
+        const message = createMessage(clientId);
         socket.write(message);
         await Bun.sleep(Math.random() * 2000);
     }
@@ -61,7 +69,10 @@ async function createSocket(port: number): Promise<Bun.Socket> {
                 console.log("connected");
             },
             data(socket, data) {
-                console.log("received:", data.toString());
+                const message = data.toString();
+                const time = performance.now() - requestTimes.get(message);
+                requestTimes.set(message, time);
+                console.log("received:", message);
             },
             close(socket) {
                 console.log("closed");
@@ -74,10 +85,11 @@ async function createSocket(port: number): Promise<Bun.Socket> {
 }
 
 function createMessage(clientId: number): Buffer {
-    const payload = "test";
+    const payload = Bun.randomUUIDv7();
     const buf = Buffer.alloc(4 + 1 + payload.length);
     buf.writeInt32BE(payload.length);
-    buf.write(String.fromCharCode("a".charCodeAt(0) + clientId)[0], 4);
+    buf.write(String.fromCharCode(33 + clientId), 4);
+    requestTimes.set(payload, performance.now());
     buf.write(payload, 5);
     return buf;
 }

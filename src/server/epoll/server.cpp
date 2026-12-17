@@ -78,11 +78,10 @@ void Server::handle_event(const epoll_event& event)
 void Server::handle_input_event(const EventPayload& payload)
 {
     Message message = read_message(WeakSocket { payload.fd });
-    std::string msg = std::format("len: {}, type: {}, payload: {}", message.payload.size(), message.type, message.payload);
-    std::cout << msg << '\n';
+    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
 
     epoll_event event = { .events = EPOLLOUT };
-    event.data.ptr = new EventPayload(payload.fd, msg);
+    event.data.ptr = new EventPayload(payload.fd, message.payload);
     m_epoll.mod(payload.fd, &event);
 }
 
