@@ -2,6 +2,7 @@ type Config = {
     port: number; // --port
     clients: number; // --clients
     requests: number; // --requests
+    outputFile: string; // --out
 };
 
 type Req = {
@@ -18,7 +19,7 @@ async function main() {
         clients.push(emulateClient(i, config.port, config.requests));
     }
     await Promise.all(clients);
-    await prepareResult();
+    await prepareResult(config.outputFile);
 }
 
 function initConfig(): Config {
@@ -26,6 +27,7 @@ function initConfig(): Config {
         port: 0,
         requests: 0,
         clients: 0,
+        outputFile: "",
     };
     for (let i = 2; i < Bun.argv.length; i++) {
         switch (Bun.argv[i]) {
@@ -39,6 +41,10 @@ function initConfig(): Config {
                 break;
             case "--clients":
                 config.clients = Number(Bun.argv[i + 1]);
+                i++;
+                break;
+            case "--out":
+                config.outputFile = Bun.argv[i + 1];
                 i++;
                 break;
         }
@@ -63,7 +69,7 @@ async function emulateClient(
     socket.close();
 }
 
-async function prepareResult(): Promise<void> {
+async function prepareResult(outputFile: string): Promise<void> {
     const requests: Req[] = [];
     for (const [id, time] of requestTimes) {
         requests.push({ id, time });
@@ -77,7 +83,7 @@ async function prepareResult(): Promise<void> {
         requests,
         percentiles: Object.fromEntries(percentiles),
     };
-    await Bun.write("./request_times.json", JSON.stringify(stats, null, 2));
+    await Bun.write(outputFile, JSON.stringify(stats, null, 2));
 }
 
 function calcPercentiles(requests: Req[]): Map<string, number> {

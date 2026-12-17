@@ -29,8 +29,7 @@ Message read_message(const Socket& client_socket)
 void handle_message(const Socket& client_socket)
 {
     Message message = read_message(client_socket);
-    std::string res = std::format("len: {}, type: {}, payload: {}", message.payload.size(), message.type, message.payload);
-    std::cout << res << '\n';
+    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
 
-    client_socket.write(res);
+    client_socket.write(message.payload);
 }

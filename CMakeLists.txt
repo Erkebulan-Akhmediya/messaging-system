@@ -28,7 +28,3 @@ add_executable(epoll
   src/server/epoll/server.cpp
 )
 target_link_libraries(epoll PRIVATE handler socket)
-
-# client executable
-add_executable(client src/client/main.cpp)
-target_link_libraries(client PRIVATE socket)
