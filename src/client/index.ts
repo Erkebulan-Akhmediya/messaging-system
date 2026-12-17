@@ -4,6 +4,11 @@ type Config = {
     requests: number; // --requests
 };
 
+type Req = {
+    id: string;
+    time: number;
+};
+
 const requestTimes = new Map<string, number>();
 
 async function main() {
@@ -59,17 +64,31 @@ async function emulateClient(
 }
 
 async function prepareResult(): Promise<void> {
-    type Request = {
-        id: string;
-        time: number;
-    };
-    const requests: Request[] = [];
+    const requests: Req[] = [];
     for (const [id, time] of requestTimes) {
         requests.push({ id, time });
     }
+
+    // sorted in time ascending order
     requests.sort((a, b) => a.time - b.time);
 
-    await Bun.write("./request_times.json", JSON.stringify(requests, null, 2));
+    const percentiles = calcPercentiles(requests);
+    const stats = {
+        requests,
+        percentiles: Object.fromEntries(percentiles),
+    };
+    await Bun.write("./request_times.json", JSON.stringify(stats, null, 2));
+}
+
+function calcPercentiles(requests: Req[]): Map<string, number> {
+    const percentiles = [50, 90, 95, 99, 99.5, 99.9];
+
+    return new Map<string, number>(
+        percentiles.map((percentile) => [
+            `p${percentile}`,
+            requests[Math.ceil(requests.length * (percentile / 100))].time,
+        ]),
+    );
 }
 
 async function createSocket(port: number): Promise<Bun.Socket> {
