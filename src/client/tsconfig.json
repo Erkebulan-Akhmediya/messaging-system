@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
-    "types": ["bun"]
-  }
+    "types": ["bun"],
+    "lib": ["ESNext"],
+    "target": "ESNext",
+  },
 }
