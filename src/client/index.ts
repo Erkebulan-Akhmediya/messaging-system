@@ -53,11 +53,28 @@ async function emulateClient(
 ): Promise<void> {
     const socket = await createSocket(port);
     for (let i = 0; i < requests; i++) {
-        const message = createMessage(clientId);
+        const requestId = Bun.randomUUIDv7();
+        const message = createMessage(clientId, requestId);
+        const departureTime = performance.now();
         socket.write(message);
+        requestTimes.set(requestId, departureTime);
         await Bun.sleep(Math.random() * 2000);
     }
     socket.close();
+}
+
+async function prepareResult() {
+    type Request = {
+        id: string;
+        time: number;
+    };
+    const requests: Request[] = [];
+    for (const [id, time] of requestTimes) {
+        requests.push({ id, time });
+    }
+    requests.sort((a, b) => a.time * 1000 - b.time * 1000);
+
+    await Bun.write("./request_times.json", JSON.stringify(requests));
 }
 
 async function createSocket(port: number): Promise<Bun.Socket> {
@@ -69,8 +86,9 @@ async function createSocket(port: number): Promise<Bun.Socket> {
                 console.log("connected");
             },
             data(socket, data) {
+                const arrivalTime = performance.now();
                 const message = data.toString();
-                const time = performance.now() - requestTimes.get(message);
+                const time = arrivalTime - requestTimes.get(message);
                 requestTimes.set(message, time);
                 console.log("received:", message);
             },
@@ -84,12 +102,11 @@ async function createSocket(port: number): Promise<Bun.Socket> {
     });
 }
 
-function createMessage(clientId: number): Buffer {
-    const payload = Bun.randomUUIDv7();
+function createMessage(clientId: number, requestId: string): Buffer {
+    const payload = requestId;
     const buf = Buffer.alloc(4 + 1 + payload.length);
     buf.writeInt32BE(payload.length);
     buf.write(String.fromCharCode(33 + clientId), 4);
-    requestTimes.set(payload, performance.now());
     buf.write(payload, 5);
     return buf;
 }
