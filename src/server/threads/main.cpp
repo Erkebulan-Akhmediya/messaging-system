@@ -4,12 +4,21 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <format>
 #include <iostream>
 #include <netinet/in.h>
 #include <stdexcept>
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
+
+void handle_message(const Socket& client_socket)
+{
+    Message message = read_message(client_socket);
+    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
+
+    client_socket.write(message.payload);
+}
 
 void handle_client(Socket client_socket)
 {

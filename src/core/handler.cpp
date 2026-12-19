@@ -4,8 +4,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <format>
-#include <iostream>
 #include <netinet/in.h>
 #include <string>
 #include <sys/socket.h>
@@ -24,12 +22,4 @@ Message read_message(const Socket& client_socket)
 
     std::string payload = client_socket.read(*payload_len);
     return { .type = msg_type[0], .payload = payload };
-}
-
-void handle_message(const Socket& client_socket)
-{
-    Message message = read_message(client_socket);
-    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
-
-    client_socket.write(message.payload);
 }

@@ -8,6 +8,4 @@ struct Message {
     std::string payload;
 };
 
-void handle_message(const Socket& client_socket);
-
 Message read_message(const Socket& client_socket);
