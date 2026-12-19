@@ -6,7 +6,7 @@
 class Socket {
 public:
     Socket();
-    Socket(int fd);
+    explicit Socket(int fd);
     ~Socket();
     Socket(const Socket&) = delete;
     Socket& operator=(const Socket&) = delete;

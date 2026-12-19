@@ -85,7 +85,7 @@ void Socket::listen() const
 
 Socket Socket::accept() const
 {
-    Socket socket = ::accept(m_fd, nullptr, nullptr);
+    Socket socket { ::accept(m_fd, nullptr, nullptr) };
     if (socket.m_fd == -1) {
         throw std::runtime_error(strerror(errno));
     }
