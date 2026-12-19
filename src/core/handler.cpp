@@ -15,11 +15,44 @@ Message read_message(const Socket& client_socket)
     int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
     *payload_len = ntohl(*payload_len);
 
+    MessageType type;
     std::string msg_type = client_socket.read(1);
-    if (msg_type == "x") { // conn closed
+    switch (msg_type[0]) {
+    case 'c': // create a topic
+        type = MessageType::CreateTopic;
+        break;
+    case 'p': // publish
+        type = MessageType::Publish;
+        break;
+    case 's': // subscribe
+        type = MessageType::Subscribe;
+        break;
+    case 'x': // connection closed
         throw SocketConnClosed("handle_message");
-    }
+        break;
+    };
 
     std::string payload = client_socket.read(*payload_len);
-    return { .type = msg_type[0], .payload = payload };
+    return { .type = type, .payload = payload };
+}
+
+void handle_create_topic_message(const std::string& payload) { }
+
+void handle_publish_message(const std::string& payload) { }
+
+void handle_subscribe_message(const std::string& payload) { }
+
+void handle_message(const Message& message)
+{
+    switch (message.type) {
+    case MessageType::CreateTopic:
+        handle_create_topic_message(message.payload);
+        break;
+    case MessageType::Publish:
+        handle_publish_message(message.payload);
+        break;
+    case MessageType::Subscribe:
+        handle_subscribe_message(message.payload);
+        break;
+    }
 }

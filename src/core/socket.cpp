@@ -38,12 +38,19 @@ std::string Socket::read(int byte_count) const
 {
     std::string buf(byte_count, '\0');
 
-    ssize_t bytes_read = ::read(m_fd, const_cast<char*>(buf.c_str()), buf.size());
-    if (bytes_read == -1) {
-        throw std::runtime_error(strerror(errno));
-    }
-    if (bytes_read == 0) { // conn closed
-        throw SocketConnClosed("Socket::read");
+    ssize_t total_bytes_read = 0;
+    while (total_bytes_read < byte_count) {
+        ssize_t bytes_read = ::read(
+            m_fd,
+            const_cast<char*>(buf.c_str()) + total_bytes_read,
+            buf.size() - total_bytes_read);
+        if (bytes_read == -1) {
+            throw std::runtime_error(strerror(errno));
+        }
+        if (bytes_read == 0) { // conn closed
+            throw SocketConnClosed("Socket::read");
+        }
+        total_bytes_read += bytes_read;
     }
     return buf;
 }
