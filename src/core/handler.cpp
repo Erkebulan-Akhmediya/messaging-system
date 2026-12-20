@@ -4,10 +4,20 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <format>
 #include <netinet/in.h>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
+
+std::ostream& operator<<(std::ostream& os, const Message& message)
+{
+    return os << std::format(
+               "len: {}, type: {}, payload: {}",
+               message.payload.size(),
+               static_cast<std::underlying_type_t<MessageType>>(message.type),
+               message.payload);
+}
 
 Message read_message(const Socket& client_socket)
 {

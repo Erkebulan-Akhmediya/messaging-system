@@ -4,7 +4,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <format>
 #include <iostream>
 #include <netinet/in.h>
 #include <stdexcept>
@@ -15,7 +14,7 @@
 void handle_message(const Socket& client_socket)
 {
     Message message = read_message(client_socket);
-    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
+    std::cout << message << '\n';
 
     client_socket.write(message.payload);
 }

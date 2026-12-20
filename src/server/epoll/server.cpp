@@ -6,7 +6,6 @@
 #include <cstdio>
 #include <cstring>
 #include <exception>
-#include <format>
 #include <iostream>
 #include <sys/epoll.h>
 #include <unistd.h>
@@ -78,7 +77,7 @@ void Server::handle_event(const epoll_event& event)
 void Server::handle_input_event(const EventPayload& payload)
 {
     Message message = read_message(WeakSocket { payload.fd });
-    std::cout << std::format("len: {}, type: {}, payload: {}\n", message.payload.size(), message.type, message.payload);
+    std::cout << message << '\n';
 
     epoll_event event = { .events = EPOLLOUT };
     event.data.ptr = new EventPayload(payload.fd, message.payload);
