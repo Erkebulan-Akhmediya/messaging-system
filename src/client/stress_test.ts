@@ -1,3 +1,5 @@
+import { createSocket } from "./socket";
+
 type Config = {
     port: number; // --port
     clients: number; // --clients
@@ -57,7 +59,7 @@ async function emulateClient(
     port: number,
     requests: number,
 ): Promise<void> {
-    const socket = await createSocket(port);
+    const socket = await createSocket(port, handler);
     for (let i = 0; i < requests; i++) {
         const requestId = Bun.randomUUIDv7();
         const message = createMessage(clientId, requestId);
@@ -67,6 +69,14 @@ async function emulateClient(
         await Bun.sleep(Math.random() * 2000);
     }
     socket.close();
+}
+
+function handler(socket: Bun.Socket, data: Buffer): void {
+    const arrivalTime = performance.now();
+    const message = data.toString();
+    const time = arrivalTime - requestTimes.get(message);
+    requestTimes.set(message, time);
+    console.log("received:", message);
 }
 
 async function prepareResult(outputFile: string): Promise<void> {
@@ -95,31 +105,6 @@ function calcPercentiles(requests: Req[]): Map<string, number> {
             requests[Math.ceil(requests.length * (percentile / 100))].time,
         ]),
     );
-}
-
-async function createSocket(port: number): Promise<Bun.Socket> {
-    return await Bun.connect({
-        hostname: "127.0.0.1",
-        port: port,
-        socket: {
-            open(socket) {
-                console.log("connected");
-            },
-            data(socket, data) {
-                const arrivalTime = performance.now();
-                const message = data.toString();
-                const time = arrivalTime - requestTimes.get(message);
-                requestTimes.set(message, time);
-                console.log("received:", message);
-            },
-            close(socket) {
-                console.log("closed");
-            },
-            error(socket, err) {
-                console.error(err);
-            },
-        },
-    });
 }
 
 function createMessage(clientId: number, requestId: string): Buffer {

@@ -79,6 +79,8 @@ void Server::handle_input_event(const EventPayload& payload)
     Message message = read_message(WeakSocket { payload.fd });
     std::cout << message << '\n';
 
+    handle_message(message);
+
     epoll_event event = { .events = EPOLLOUT };
     event.data.ptr = new EventPayload(payload.fd, message.payload);
     m_epoll.mod(payload.fd, &event);

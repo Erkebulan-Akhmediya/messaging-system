@@ -5,10 +5,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <iostream>
 #include <netinet/in.h>
+#include <stdexcept>
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <unordered_map>
+#include <vector>
 
 std::ostream& operator<<(std::ostream& os, const Message& message)
 {
@@ -40,13 +44,26 @@ Message read_message(const Socket& client_socket)
     case 'x': // connection closed
         throw SocketConnClosed("handle_message");
         break;
+    default:
+        client_socket.read(*payload_len); // drain
+        throw std::runtime_error("unknwon type: " + std::string { msg_type[0] });
+        break;
     };
 
     std::string payload = client_socket.read(*payload_len);
     return { .type = type, .payload = payload };
 }
 
-void handle_create_topic_message(const std::string& payload) { }
+std::pmr::unordered_map<std::string, std::vector<int>> topicRegistry;
+
+void handle_create_topic_message(const std::string& payload)
+{
+    const std::string& topic = payload; // simply refering to payload as topic makes more sense
+    if (topicRegistry.contains(topic)) // TODO: let a client know that the topic already exists
+        return;
+    std::cout << "adding a topic to the registry: " << topic << '\n';
+    topicRegistry[topic] = {};
+}
 
 void handle_publish_message(const std::string& payload) { }
 
