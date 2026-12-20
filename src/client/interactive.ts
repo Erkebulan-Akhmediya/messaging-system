@@ -10,9 +10,10 @@ async function main() {
     for await (const line of console) {
         if (!type) {
             type = line;
-            const vaild_types = ["c", "p", "s", "x", "d"];
+            const vaild_types = ["c", "p", "s", "x"];
             if (!vaild_types.includes(type)) {
                 console.log("unsupported type");
+                process.stdout.write("type: ");
                 type = null;
                 continue;
             }

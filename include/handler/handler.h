@@ -7,6 +7,7 @@
 enum class MessageType : char {
     Publish = 'p',
     Subscribe = 's',
+    Unsubscribe = 'u',
     CreateTopic = 'c',
 };
 
