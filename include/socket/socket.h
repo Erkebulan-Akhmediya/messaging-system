@@ -42,6 +42,8 @@ class WeakSocket : public Socket {
 public:
     WeakSocket(int fd);
     ~WeakSocket();
+
+    WeakSocket(const WeakSocket& other);
 };
 
 struct SocketConnClosed : public std::runtime_error {

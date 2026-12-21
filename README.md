@@ -23,3 +23,5 @@ payloads for different message types:
   - 4 bytes: topic name length (has to be less than payload length)
   - topic name length bytes: topic name
   - rest: message to publish
+- subscribe:
+  - payload length bytes: topic name

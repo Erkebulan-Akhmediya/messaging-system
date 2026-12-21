@@ -66,9 +66,6 @@ void Server::handle_event(const epoll_event& event)
         if ((event.events & EPOLLIN) == EPOLLIN) {
             handle_input_event(payload);
         }
-        if ((event.events & EPOLLOUT) == EPOLLOUT) {
-            handle_output_event(payload);
-        }
     } catch (const SocketConnClosed& e) {
         handle_close_event(payload);
     }
@@ -80,10 +77,6 @@ void Server::handle_input_event(const EventPayload& payload)
     std::cout << message << '\n';
 
     handle_message(message);
-
-    epoll_event event = { .events = EPOLLOUT };
-    event.data.ptr = new EventPayload(payload.fd, message.payload);
-    m_epoll.mod(payload.fd, &event);
 }
 
 void Server::handle_output_event(const EventPayload& payload)

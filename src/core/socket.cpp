@@ -132,6 +132,11 @@ WeakSocket::~WeakSocket()
     reset();
 }
 
+WeakSocket::WeakSocket(const WeakSocket& other)
+{
+    WeakSocket(other.get());
+}
+
 SocketConnClosed::SocketConnClosed(const std::string& msg)
     : std::runtime_error(msg)
 {

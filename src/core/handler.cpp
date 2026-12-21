@@ -52,18 +52,18 @@ Message read_message(const Socket& client_socket)
     };
 
     std::string payload = client_socket.read(*payload_len);
-    return { .type = type, .payload = payload };
+    return { .type = type, .payload = payload, .sender = client_socket.get() };
 }
 
-std::pmr::unordered_map<std::string, std::vector<WeakSocket>> topicRegistry;
+std::pmr::unordered_map<std::string, std::vector<WeakSocket>> topic_registry;
 
 void handle_create_topic_message(const std::string& payload)
 {
     const std::string& topic = payload; // simply refering to payload as topic makes more sense
-    if (topicRegistry.contains(topic)) // TODO: let a client know that the topic already exists
+    if (topic_registry.contains(topic)) // TODO: let a client know that the topic already exists
         return;
     std::cout << "adding a topic to the registry: " << topic << '\n';
-    topicRegistry[topic] = std::vector<WeakSocket> {};
+    topic_registry[topic] = std::vector<WeakSocket> {};
 }
 
 void handle_publish_message(const std::string& payload)
@@ -71,17 +71,24 @@ void handle_publish_message(const std::string& payload)
     uint32_t topic_name_len = *reinterpret_cast<const uint32_t*>(payload.data());
     topic_name_len = ntohl(topic_name_len);
     std::string topic_name = payload.substr(4, topic_name_len);
-    if (!topicRegistry.contains(topic_name)) {
+    if (!topic_registry.contains(topic_name)) {
         throw std::runtime_error("no such topic: " + topic_name);
     }
     std::string message = payload.substr(4 + topic_name_len);
     std::cout << "sending to subscribers\n";
-    for (const WeakSocket& subscriber : topicRegistry[topic_name]) {
+    for (const WeakSocket& subscriber : topic_registry[topic_name]) {
         subscriber.write(message);
     }
 }
 
-void handle_subscribe_message(const std::string& payload) { }
+void handle_subscribe_message(WeakSocket subscriber, const std::string& payload)
+{
+    const std::string& topic_name = payload;
+    if (!topic_registry.contains(topic_name)) {
+        throw std::runtime_error("no such topic: " + topic_name);
+    }
+    topic_registry[topic_name].push_back(subscriber);
+}
 
 void handle_unsubscribe_message(const std::string& payload) { }
 
@@ -95,7 +102,7 @@ void handle_message(const Message& message)
         handle_publish_message(message.payload);
         break;
     case MessageType::Subscribe:
-        handle_subscribe_message(message.payload);
+        handle_subscribe_message(message.sender, message.payload);
         break;
     case MessageType::Unsubscribe:
         handle_unsubscribe_message(message.payload);
