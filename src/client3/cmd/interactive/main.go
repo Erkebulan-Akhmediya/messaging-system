@@ -18,7 +18,7 @@ loop:
 		var msgType string
 		if _, err := fmt.Scanln(&msgType); err != nil {
 			fmt.Println("failed to read type")
-			continue
+			continue loop
 		}
 		switch msgType[0] {
 		case 'c':
@@ -26,24 +26,22 @@ loop:
 			var topic string
 			if _, err := fmt.Scan(&topic); err != nil {
 				fmt.Println("failed to read topic")
-				continue
+				continue loop
 			}
-			payloadLen := make([]byte, 4)
-			binary.BigEndian.PutUint32(payloadLen, uint32(len(topic)))
-			if _, err := conn.Write(payloadLen); err != nil {
-				fmt.Println("failed to send payload length")
-				continue
-			}
-			if _, err := conn.Write([]byte(topic)); err != nil {
-				fmt.Println("failed to send topic")
-				continue
+			message := make([]byte, 4, 4+1+len(topic))
+			binary.BigEndian.PutUint32(message, uint32(len(topic)))
+			message = append(message, 'c')
+			message = append(message, []byte(topic)...)
+			if _, err := conn.Write(message); err != nil {
+				fmt.Println("failed to send a message")
+				continue loop
 			}
 		case 'x':
 			conn.Close()
 			break loop
 		default:
 			fmt.Println("unknown type")
-			continue
+			continue loop
 		}
 	}
 }
