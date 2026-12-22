@@ -26,6 +26,7 @@ void Server::listen(int port)
     while (true) {
         try {
             Socket client_socket = server_socket.accept();
+            std::cout << "a client connected\n";
             int client_fd = client_socket.get();
             client_socket.reset();
             epoll_event event {

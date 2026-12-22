@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "interactive": "bun run interactive.ts"
+  },
   "dependencies": {},
   "devDependencies": {
     "@types/bun": "^1.4.5",
