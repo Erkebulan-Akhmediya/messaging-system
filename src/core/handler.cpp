@@ -62,7 +62,7 @@ void handle_create_topic_message(const std::string& payload)
     const std::string& topic = payload; // simply refering to payload as topic makes more sense
     if (topic_registry.contains(topic)) // TODO: let a client know that the topic already exists
         return;
-    std::cout << "adding a topic to the registry: " << topic << '\n';
+    std::cout << "adding a new topic: " << topic << '\n';
     topic_registry[topic] = std::vector<WeakSocket> {};
 }
 
@@ -74,10 +74,12 @@ void handle_publish_message(const std::string& payload)
     if (!topic_registry.contains(topic_name)) {
         throw std::runtime_error("no such topic: " + topic_name);
     }
-    std::string message = payload.substr(4 + topic_name_len);
-    std::cout << "sending to subscribers\n";
+    std::string out_payload = payload.substr(4 + topic_name_len);
+    std::cout << "publishing a message: " << out_payload << '\n';
     for (const WeakSocket& subscriber : topic_registry[topic_name]) {
-        subscriber.write(message);
+        std::string out_payload_len = reinterpret_cast<char*>(static_cast<uint32_t>(out_payload.size()));
+        std::string out_message = out_payload_len + out_payload;
+        subscriber.write(out_message);
     }
 }
 

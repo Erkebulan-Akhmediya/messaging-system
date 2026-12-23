@@ -1,17 +1,21 @@
 package main
 
 import (
-	"encoding/binary"
+	"client/client"
+	"client/handlers"
 	"fmt"
 	"log"
-	"net"
+	"os"
+	"strconv"
 )
 
 func main() {
-	conn, err := net.Dial("tcp", "127.0.0.1:8080")
+	port, err := strconv.Atoi(os.Args[1])
 	if err != nil {
-		log.Fatalln("failed to connect:", err)
+		log.Fatalln("invalid port")
 	}
+	var cli client.Client
+	cli.Connect(port)
 loop:
 	for {
 		fmt.Print("type: ")
@@ -22,22 +26,22 @@ loop:
 		}
 		switch msgType[0] {
 		case 'c':
-			fmt.Print("topic: ")
-			var topic string
-			if _, err := fmt.Scan(&topic); err != nil {
-				fmt.Println("failed to read topic")
+			handler := handlers.NewCreateHandler(&cli)
+			if ok := handler.Handle(); !ok {
 				continue loop
 			}
-			message := make([]byte, 4, 4+1+len(topic))
-			binary.BigEndian.PutUint32(message, uint32(len(topic)))
-			message = append(message, 'c')
-			message = append(message, []byte(topic)...)
-			if _, err := conn.Write(message); err != nil {
-				fmt.Println("failed to send a message")
+		case 'p':
+			handler := handlers.NewPublishHandler(&cli)
+			if ok := handler.Handle(); !ok {
+				continue loop
+			}
+		case 's':
+			handler := handlers.NewSubscribeHandler(&cli)
+			if ok := handler.Handle(); !ok {
 				continue loop
 			}
 		case 'x':
-			conn.Close()
+			cli.Close()
 			break loop
 		default:
 			fmt.Println("unknown type")
