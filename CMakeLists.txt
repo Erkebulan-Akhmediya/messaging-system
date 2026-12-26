@@ -7,7 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # socket library
-add_library(socket src/core/socket.cpp)
+add_library(socket
+  src/core/socket.cpp
+  src/core/socket/owner.cpp
+  src/core/socket/operator.cpp
+  src/core/socket/unique.cpp
+  src/core/socket/weak.cpp
+)
 target_include_directories(socket PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 # handler library
