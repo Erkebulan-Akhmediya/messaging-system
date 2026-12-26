@@ -55,11 +55,11 @@ Message read_message(const SocketOperator& client_socket)
     return {
         .type = type,
         .payload = std::string(payload.begin(), payload.end()),
-        .sender = client_socket.get()
+        .sender = WeakSocket2 { client_socket.get() }
     };
 }
 
-std::pmr::unordered_map<std::string, std::vector<WeakSocket>> topic_registry;
+std::pmr::unordered_map<std::string, std::vector<WeakSocket2>> topic_registry;
 
 void handle_create_topic_message(const std::string& payload)
 {
@@ -67,7 +67,7 @@ void handle_create_topic_message(const std::string& payload)
     if (topic_registry.contains(topic)) // TODO: let a client know that the topic already exists
         return;
     std::cout << "adding a new topic: " << topic << '\n';
-    topic_registry[topic] = std::vector<WeakSocket> {};
+    topic_registry[topic] = std::vector<WeakSocket2> {};
 }
 
 void handle_publish_message(const std::string& payload)
@@ -80,14 +80,16 @@ void handle_publish_message(const std::string& payload)
     }
     std::string out_payload = payload.substr(4 + topic_name_len);
     std::cout << "publishing a message: " << out_payload << '\n';
-    for (const WeakSocket& subscriber : topic_registry[topic_name]) {
-        std::string out_payload_len = reinterpret_cast<char*>(static_cast<uint32_t>(out_payload.size()));
-        std::string out_message = out_payload_len + out_payload;
-        subscriber.write(out_message);
+    for (const WeakSocket2& subscriber : topic_registry[topic_name]) {
+        uint32_t out_payload_len = static_cast<uint32_t>(out_payload.size());
+        out_payload_len = htonl(out_payload_len);
+        uint8_t* out_payload_len_bytes = reinterpret_cast<uint8_t*>(&out_payload_len);
+        subscriber.write({ out_payload_len_bytes, out_payload_len_bytes + 4 });
+        subscriber.write({ out_payload.begin(), out_payload.end() });
     }
 }
 
-void handle_subscribe_message(WeakSocket subscriber, const std::string& payload)
+void handle_subscribe_message(WeakSocket2 subscriber, const std::string& payload)
 {
     const std::string& topic_name = payload;
     if (!topic_registry.contains(topic_name)) {

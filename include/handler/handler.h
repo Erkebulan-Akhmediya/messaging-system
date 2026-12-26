@@ -14,7 +14,7 @@ enum class MessageType : char {
 struct Message {
     MessageType type;
     std::string payload;
-    WeakSocket sender;
+    WeakSocket2 sender;
 };
 
 std::ostream& operator<<(std::ostream& os, const Message& message);

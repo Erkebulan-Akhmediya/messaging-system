@@ -25,7 +25,7 @@ std::vector<uint8_t> SocketOperator::read(int byte_count) const
             throw std::runtime_error(strerror(errno));
         }
         if (bytes_read == 0) { // conn closed
-            throw SocketConnClosed("Socket::read");
+            throw SocketConnClosed("SocketOperator::read");
         }
         total_bytes_read += bytes_read;
     }
