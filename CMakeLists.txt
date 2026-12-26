@@ -8,7 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # socket library
 add_library(socket
-  src/core/socket.cpp
+  src/core/socket/exceptions.cpp
   src/core/socket/wrapper.cpp
   src/core/socket/owner.cpp
   src/core/socket/operator.cpp

@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+// base class for all the wrappers
 class SocketWrapper {
 public:
     explicit SocketWrapper(int socket_fd);
