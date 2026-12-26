@@ -7,7 +7,7 @@
 
 class SocketWrapper {
 public:
-    SocketWrapper(int socket_fd);
+    explicit SocketWrapper(int socket_fd);
     int get() const;
 
 protected:
@@ -36,7 +36,7 @@ struct SocketOwner : virtual public SocketWrapper {
 // wrapper for scoket-related functions
 struct SocketOperator : virtual public SocketWrapper {
 
-    SocketOperator(int socket_fd);
+    explicit SocketOperator(int socket_fd);
 
     // reads bytes_count number of bytes from the socket and returns a string
     std::vector<uint8_t> read(int byte_count) const;
@@ -60,13 +60,13 @@ struct SocketOperator : virtual public SocketWrapper {
 struct UniqueSocket : public SocketOwner, public SocketOperator {
 public:
     UniqueSocket();
-    UniqueSocket(int socket_fd);
+    explicit UniqueSocket(int socket_fd);
 };
 
 struct WeakSocket2 : public SocketOperator {
 public:
     WeakSocket2();
-    WeakSocket2(int socket_fd);
+    explicit WeakSocket2(int socket_fd);
 };
 
 // depricated!
