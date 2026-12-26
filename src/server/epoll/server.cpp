@@ -72,7 +72,7 @@ void Server::handle_event(const epoll_event& event)
 
 void Server::handle_input_event(const EventPayload& payload)
 {
-    Message message = read_message(WeakSocket2 { payload.fd });
+    Message message = read_message(WeakSocket { payload.fd });
     std::cout << message << '\n';
 
     handle_message(message);

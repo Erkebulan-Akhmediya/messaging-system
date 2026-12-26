@@ -64,10 +64,10 @@ public:
     explicit UniqueSocket(int socket_fd);
 };
 
-struct WeakSocket2 : public SocketOperator {
+struct WeakSocket : public SocketOperator {
 public:
-    WeakSocket2();
-    explicit WeakSocket2(int socket_fd);
+    WeakSocket();
+    explicit WeakSocket(int socket_fd);
 };
 
 struct SocketConnClosed : public std::runtime_error {
