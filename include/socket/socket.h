@@ -56,10 +56,14 @@ private:
 };
 
 class UniqueSocket : public SocketOwner, public SocketOperator {
+public:
+    UniqueSocket();
     UniqueSocket(int socket_fd);
 };
 
 class WeakSocket2 : public SocketOperator {
+public:
+    WeakSocket2();
     WeakSocket2(int socket_fd);
 };
 
