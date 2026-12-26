@@ -24,14 +24,14 @@ std::ostream& operator<<(std::ostream& os, const Message& message)
                message.payload);
 }
 
-Message read_message(const Socket& client_socket)
+Message read_message(const SocketOperator& client_socket)
 {
-    std::string payload_len_str = client_socket.read(4);
-    int* payload_len = reinterpret_cast<int*>(const_cast<char*>(payload_len_str.c_str()));
+    std::vector<uint8_t> payload_len_bytes = client_socket.read(4);
+    int* payload_len = reinterpret_cast<int*>(const_cast<uint8_t*>(payload_len_bytes.data()));
     *payload_len = ntohl(*payload_len);
 
     MessageType type;
-    std::string msg_type = client_socket.read(1);
+    std::vector<uint8_t> msg_type = client_socket.read(1);
     switch (msg_type[0]) {
     case 'c': // create a topic
         type = MessageType::CreateTopic;
@@ -47,12 +47,16 @@ Message read_message(const Socket& client_socket)
         break;
     default:
         client_socket.read(*payload_len); // drain
-        throw std::runtime_error("unknwon type: " + std::string { msg_type[0] });
+        throw std::runtime_error("unknwon type: " + std::string { static_cast<char>(msg_type[0]) });
         break;
     };
 
-    std::string payload = client_socket.read(*payload_len);
-    return { .type = type, .payload = payload, .sender = client_socket.get() };
+    std::vector<uint8_t> payload = client_socket.read(*payload_len);
+    return {
+        .type = type,
+        .payload = std::string(payload.begin(), payload.end()),
+        .sender = client_socket.get()
+    };
 }
 
 std::pmr::unordered_map<std::string, std::vector<WeakSocket>> topic_registry;

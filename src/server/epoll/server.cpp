@@ -19,21 +19,19 @@ Server::~Server() { }
 
 void Server::listen(int port)
 {
-    Socket server_socket;
+    UniqueSocket server_socket;
     server_socket.bind(port);
     server_socket.listen();
 
     while (true) {
         try {
-            Socket client_socket = server_socket.accept();
+            int client_socket_fd = server_socket.accept();
             std::cout << "a client connected\n";
-            int client_fd = client_socket.get();
-            client_socket.reset();
             epoll_event event {
                 .events = EPOLLIN,
-                .data { .ptr = new EventPayload(client_fd) },
+                .data { .ptr = new EventPayload(client_socket_fd) },
             };
-            m_epoll.add(client_fd, &event);
+            m_epoll.add(client_socket_fd, &event);
         } catch (const std::exception& e) {
             std::cerr << e.what() << '\n';
         }
@@ -74,19 +72,10 @@ void Server::handle_event(const epoll_event& event)
 
 void Server::handle_input_event(const EventPayload& payload)
 {
-    Message message = read_message(WeakSocket { payload.fd });
+    Message message = read_message(WeakSocket2 { payload.fd });
     std::cout << message << '\n';
 
     handle_message(message);
-}
-
-void Server::handle_output_event(const EventPayload& payload)
-{
-    WeakSocket { payload.fd }.write(payload.msg);
-
-    epoll_event event = { .events = EPOLLIN };
-    event.data.ptr = new EventPayload(payload.fd);
-    m_epoll.mod(payload.fd, &event);
 }
 
 void Server::handle_close_event(const EventPayload& payload)

@@ -1,6 +1,7 @@
 #include "handler/handler.h"
 #include "socket/socket.h"
 #include <cerrno>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -10,16 +11,17 @@
 #include <sys/socket.h>
 #include <thread>
 #include <unistd.h>
+#include <vector>
 
-void handle_message(const Socket& client_socket)
+void handle_message(const UniqueSocket& client_socket)
 {
     Message message = read_message(client_socket);
     std::cout << message << '\n';
 
-    client_socket.write(message.payload);
+    client_socket.write(std::vector<uint8_t>(message.payload.begin(), message.payload.end()));
 }
 
-void handle_client(Socket client_socket)
+void handle_client(UniqueSocket client_socket)
 {
     while (true) {
         try {
@@ -49,13 +51,13 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    Socket server_socket;
+    UniqueSocket server_socket;
     server_socket.bind(port);
     server_socket.listen();
 
     while (true) {
         try {
-            Socket client_socket = server_socket.accept();
+            UniqueSocket client_socket { server_socket.accept() };
             std::thread thread(handle_client, std::move(client_socket));
             thread.detach();
         } catch (const std::runtime_error& e) {
