@@ -5,9 +5,18 @@
 #include <string>
 #include <vector>
 
-// RAII wrapper for a socket
-class SocketOwner {
+class SocketWrapper {
 public:
+    SocketWrapper(int socket_fd);
+    int get() const;
+
+protected:
+    int m_socket_fd;
+};
+
+// RAII wrapper for a socket
+struct SocketOwner : virtual public SocketWrapper {
+
     // constructor and desctructor
     explicit SocketOwner(int socket_fd);
     ~SocketOwner();
@@ -19,18 +28,14 @@ public:
     // move constructor
     SocketOwner(SocketOwner&&);
 
-    int get() const;
     void reset();
     void reset(int new_socket_fd);
     int release();
-
-private:
-    int m_socket_fd;
 };
 
 // wrapper for scoket-related functions
-class SocketOperator {
-public:
+struct SocketOperator : virtual public SocketWrapper {
+
     SocketOperator(int socket_fd);
 
     // reads bytes_count number of bytes from the socket and returns a string
@@ -50,18 +55,15 @@ public:
 
     // convenience wrapper around connect sys call
     void connect(int port) const;
-
-private:
-    int m_socket_fd;
 };
 
-class UniqueSocket : public SocketOwner, public SocketOperator {
+struct UniqueSocket : public SocketOwner, public SocketOperator {
 public:
     UniqueSocket();
     UniqueSocket(int socket_fd);
 };
 
-class WeakSocket2 : public SocketOperator {
+struct WeakSocket2 : public SocketOperator {
 public:
     WeakSocket2();
     WeakSocket2(int socket_fd);

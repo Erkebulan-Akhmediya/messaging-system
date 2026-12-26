@@ -6,6 +6,11 @@
 #include <unistd.h>
 #include <vector>
 
+SocketOperator::SocketOperator(int socket_fd)
+    : SocketWrapper(socket_fd)
+{
+}
+
 std::vector<uint8_t> SocketOperator::read(int byte_count) const
 {
     std::vector<uint8_t> buf(byte_count);

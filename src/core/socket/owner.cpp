@@ -4,7 +4,7 @@
 #include <utility>
 
 SocketOwner::SocketOwner(int socket_fd)
-    : m_socket_fd(socket_fd)
+    : SocketWrapper(socket_fd)
 {
 }
 
@@ -14,13 +14,8 @@ SocketOwner::~SocketOwner()
 }
 
 SocketOwner::SocketOwner(SocketOwner&& other)
-    : m_socket_fd(other.release())
+    : SocketWrapper(other.release())
 {
-}
-
-int SocketOwner::get() const
-{
-    return m_socket_fd;
 }
 
 void SocketOwner::reset()
