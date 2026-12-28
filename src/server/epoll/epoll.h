@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sys/epoll.h>
+#include <vector>
 
 class Epoll {
 public:
@@ -12,7 +13,7 @@ public:
 
     Epoll(Epoll&&);
 
-    int wait(epoll_event* buf, int buf_size);
+    std::vector<epoll_event> wait();
     void add(int fd, epoll_event* event);
     void mod(int fd, epoll_event* event);
     void del(int fd);

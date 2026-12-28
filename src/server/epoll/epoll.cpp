@@ -1,4 +1,5 @@
 #include "epoll.h"
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <format>
@@ -6,6 +7,7 @@
 #include <sys/epoll.h>
 #include <unistd.h>
 #include <utility>
+#include <vector>
 
 Epoll::Epoll()
 {
@@ -50,11 +52,14 @@ void Epoll::ctl(int op, int fd, epoll_event* event)
     }
 }
 
-int Epoll::wait(epoll_event* buf, int buf_size)
+std::vector<epoll_event> Epoll::wait()
 {
-    int event_count = epoll_wait(m_epoll_fd, buf, buf_size, -1);
+    constexpr int max_events = 100;
+    std::vector<epoll_event> events(max_events);
+    int event_count = epoll_wait(m_epoll_fd, events.data(), events.size(), -1);
     if (event_count == -1) {
         throw std::runtime_error(std::format("epoll_wait: {}", std::strerror(errno)));
     }
-    return event_count;
+    events.reserve(event_count);
+    return events;
 }

@@ -21,3 +21,10 @@ void EventLoop::listen()
         m_dispatcher.dispatch(EventType::NewConnection, payload);
     }
 }
+
+void EventLoop::poll()
+{
+    while (true) {
+        // wait for epoll events
+    }
+}

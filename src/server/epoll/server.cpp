@@ -1,7 +1,6 @@
 #include "server.h"
 #include "handler/handler.h"
 #include "socket/socket.h"
-#include <array>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +8,7 @@
 #include <iostream>
 #include <sys/epoll.h>
 #include <unistd.h>
+#include <vector>
 
 Server::Server()
     : m_epoll()
@@ -40,14 +40,12 @@ void Server::listen(int port)
 
 void Server::wait_events()
 {
-    const int max_events = 10;
-    std::array<epoll_event, max_events> events;
     while (true) {
         try {
-            int event_count = m_epoll.wait(events.data(), events.size());
-            for (int i = 0; i < event_count; ++i) {
+            std::vector<epoll_event> events = m_epoll.wait();
+            for (const auto& event : events) {
                 try {
-                    handle_event(events[i]);
+                    handle_event(event);
                 } catch (const std::exception& e) {
                     std::cerr << "handle_event: " << e.what() << '\n';
                 }
