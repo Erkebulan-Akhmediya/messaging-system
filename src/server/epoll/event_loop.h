@@ -1,17 +1,23 @@
 #pragma once
 
+#include "epoll.h"
 #include "handlers.h"
 #include "listener.h"
 
 class EventLoop {
 public:
-    EventLoop(IListener&& listener, Dispatcher&& dispatcher);
+    EventLoop(
+        const IListener& listener,
+        Epoll&& epoll,
+        Dispatcher&& dispatcher);
 
     void run();
 
 private:
-    IListener m_listener;
+    const IListener& m_listener;
+    Epoll m_epoll;
     Dispatcher m_dispatcher;
 
     void listen();
+    void poll();
 };

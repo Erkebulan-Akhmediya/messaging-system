@@ -8,6 +8,9 @@ public:
     ~Epoll();
 
     Epoll(const Epoll&) = delete;
+    Epoll operator=(const Epoll&) = delete;
+
+    Epoll(Epoll&&);
 
     int wait(epoll_event* buf, int buf_size);
     void add(int fd, epoll_event* event);

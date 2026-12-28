@@ -1,5 +1,7 @@
 #include "listener.h"
 
+IListener::~IListener() = default;
+
 Listener::Listener(int port)
     : m_port(port)
     , m_socket()
@@ -8,7 +10,7 @@ Listener::Listener(int port)
     m_socket.listen();
 }
 
-int Listener::listen()
+int Listener::listen() const
 {
     return m_socket.accept();
 }

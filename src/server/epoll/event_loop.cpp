@@ -3,6 +3,16 @@
 #include "listener.h"
 #include "server.h"
 
+EventLoop::EventLoop(
+    const IListener& listener,
+    Epoll&& epoll,
+    Dispatcher&& dispatcher)
+    : m_listener(listener)
+    , m_epoll(std::move(epoll))
+    , m_dispatcher(std::move(dispatcher))
+{
+}
+
 void EventLoop::listen()
 {
     while (true) {

@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <sys/epoll.h>
 #include <unistd.h>
+#include <utility>
 
 Epoll::Epoll()
 {
@@ -16,7 +17,14 @@ Epoll::Epoll()
 
 Epoll::~Epoll()
 {
+    if (m_epoll_fd == -1)
+        return;
     close(m_epoll_fd);
+}
+
+Epoll::Epoll(Epoll&& other)
+    : m_epoll_fd(std::exchange(other.m_epoll_fd, -1))
+{
 }
 
 void Epoll::add(int fd, epoll_event* event)
