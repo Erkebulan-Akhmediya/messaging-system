@@ -5,6 +5,7 @@
 
 enum class EventType {
     NewConnection,
+    Input,
 };
 
 struct Handler {

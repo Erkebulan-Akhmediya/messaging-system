@@ -2,6 +2,8 @@
 #include "handlers.h"
 #include "listener.h"
 #include "server.h"
+#include <sys/epoll.h>
+#include <vector>
 
 EventLoop::EventLoop(
     const IListener& listener,
@@ -25,6 +27,10 @@ void EventLoop::listen()
 void EventLoop::poll()
 {
     while (true) {
-        // wait for epoll events
+        std::vector<epoll_event> events = m_epoll.wait();
+        for (const auto& event : events) {
+            EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
+            m_dispatcher.dispatch(EventType::Input, payload);
+        }
     }
 }
