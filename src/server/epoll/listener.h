@@ -4,6 +4,7 @@
 
 struct IListener {
     virtual int listen();
+    virtual ~IListener();
 };
 
 class Listener : public IListener {

@@ -1,14 +1,17 @@
 #pragma once
 
+#include "handlers.h"
 #include "listener.h"
-#include <thread>
 
 class EventLoop {
 public:
-    EventLoop(IListener&& listener);
+    EventLoop(IListener&& listener, Dispatcher&& dispatcher);
 
     void run();
 
 private:
-    std::jthread listener_thread;
+    IListener m_listener;
+    Dispatcher m_dispatcher;
+
+    void listen();
 };

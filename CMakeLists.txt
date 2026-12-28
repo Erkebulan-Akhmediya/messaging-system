@@ -33,5 +33,12 @@ add_executable(epoll
   src/server/epoll/epoll.cpp
   src/server/epoll/server.h
   src/server/epoll/server.cpp
+
+  src/server/epoll/listener.h
+  src/server/epoll/listener.cpp
+  src/server/epoll/event_loop.h
+  src/server/epoll/event_loop.cpp
+  src/server/epoll/handlers.h
+  src/server/epoll/handlers.cpp
 )
 target_link_libraries(epoll PRIVATE handler socket)

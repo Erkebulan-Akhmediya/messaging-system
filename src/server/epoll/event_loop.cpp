@@ -1,15 +1,13 @@
 #include "event_loop.h"
+#include "handlers.h"
 #include "listener.h"
+#include "server.h"
 
-void listener_func(IListener&& listener)
+void EventLoop::listen()
 {
     while (true) {
-        int client_socket_fd = listener.listen();
-        // call a handler
+        int client_socket_fd = m_listener.listen();
+        EventPayload payload(client_socket_fd);
+        m_dispatcher.dispatch(EventType::NewConnection, payload);
     }
-}
-
-EventLoop::EventLoop(IListener&& listener)
-    : listener_thread(&listener_func, listener)
-{
 }
