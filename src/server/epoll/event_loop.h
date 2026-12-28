@@ -1,23 +1,21 @@
 #pragma once
 
-#include "epoll.h"
+#include "event_emitter.h"
 #include "handlers.h"
-#include "listener.h"
+#include <vector>
 
 class EventLoop {
 public:
     EventLoop(
-        const IListener& listener,
-        Epoll&& epoll,
-        Dispatcher&& dispatcher);
+        Dispatcher&& dispatcher,
+        std::vector<EventEmitter*>&& event_emitters);
 
     void run();
 
 private:
-    const IListener& m_listener;
-    Epoll m_epoll;
     Dispatcher m_dispatcher;
 
-    void listen();
-    void poll();
+    std::vector<EventEmitter*> event_emitters;
+
+    void listen(EventEmitter& emitter);
 };

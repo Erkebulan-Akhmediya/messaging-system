@@ -1,36 +1,32 @@
 #include "event_loop.h"
+#include "event_emitter.h"
 #include "handlers.h"
-#include "listener.h"
-#include "server.h"
 #include <sys/epoll.h>
+#include <thread>
 #include <vector>
 
 EventLoop::EventLoop(
-    const IListener& listener,
-    Epoll&& epoll,
-    Dispatcher&& dispatcher)
-    : m_listener(listener)
-    , m_epoll(std::move(epoll))
-    , m_dispatcher(std::move(dispatcher))
+    Dispatcher&& dispatcher,
+    std::vector<EventEmitter*>&& event_emitter)
+    : m_dispatcher(std::move(dispatcher))
+    , event_emitters(event_emitter)
 {
 }
 
-void EventLoop::listen()
+void EventLoop::run()
 {
-    while (true) {
-        int client_socket_fd = m_listener.listen();
-        EventPayload payload(client_socket_fd);
-        m_dispatcher.dispatch(EventType::NewConnection, payload);
+    std::vector<std::jthread> listeners;
+    for (const auto& emitter : event_emitters) {
+        std::jthread listener { &EventLoop::listen, this, emitter };
+        listeners.push_back(std::move(listener));
     }
+    while (true) { }
 }
 
-void EventLoop::poll()
+void EventLoop::listen(EventEmitter& emitter)
 {
     while (true) {
-        std::vector<epoll_event> events = m_epoll.wait();
-        for (const auto& event : events) {
-            EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
-            m_dispatcher.dispatch(EventType::Input, payload);
-        }
+        const auto& [type, payload] = emitter.emit();
+        m_dispatcher.dispatch(type, payload);
     }
 }
