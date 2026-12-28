@@ -1,5 +1,4 @@
 #include "epoll.h"
-#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <format>

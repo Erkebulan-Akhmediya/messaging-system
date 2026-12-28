@@ -1,5 +1,6 @@
 #include "listener.h"
 
+IListener::IListener() = default;
 IListener::~IListener() = default;
 
 Listener::Listener(int port)
