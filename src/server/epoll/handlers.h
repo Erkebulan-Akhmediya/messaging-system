@@ -9,7 +9,7 @@ enum class EventType {
 };
 
 struct Handler {
-    virtual void handle(const EventPayload& payload);
+    virtual void handle(const EventPayload& payload) const;
     virtual ~Handler();
 };
 
@@ -17,8 +17,8 @@ class Dispatcher {
 public:
     void dispatch(EventType type, const EventPayload& payload);
 
-    void register_handler(const Handler& handler);
+    void register_handler(EventType type, const Handler& handler);
 
 private:
-    std::unordered_map<EventType, const Handler&> handler_registry;
+    std::unordered_map<EventType, const Handler&> m_handler_registry;
 };
