@@ -1,12 +1,7 @@
 #pragma once
 
-#include "server.h"
+#include "event.h"
 #include <unordered_map>
-
-enum class EventType {
-    NewConnection,
-    Input,
-};
 
 struct Handler {
     virtual void handle(const EventPayload& payload) const;

@@ -1,6 +1,7 @@
 #include "event_loop.h"
 #include "event_emitter.h"
 #include "handlers.h"
+#include <functional>
 #include <sys/epoll.h>
 #include <thread>
 #include <vector>
@@ -16,8 +17,8 @@ EventLoop::EventLoop(
 void EventLoop::run()
 {
     std::vector<std::jthread> listeners;
-    for (const auto& emitter : event_emitters) {
-        std::jthread listener { &EventLoop::listen, this, emitter };
+    for (EventEmitter* emitter : event_emitters) {
+        std::jthread listener { &EventLoop::listen, this, std::ref(*emitter) };
         listeners.push_back(std::move(listener));
     }
     while (true) { }

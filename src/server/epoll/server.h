@@ -1,24 +1,8 @@
 #pragma once
 
 #include "epoll.h"
-#include <string>
+#include "event.h"
 #include <sys/epoll.h>
-
-struct EventPayload {
-    int fd;
-    std::string msg;
-
-    explicit EventPayload(int new_fd)
-        : fd(new_fd)
-    {
-    }
-
-    explicit EventPayload(int new_fd, const std::string& new_msg)
-        : fd(new_fd)
-        , msg(new_msg)
-    {
-    }
-};
 
 class Server {
 public:

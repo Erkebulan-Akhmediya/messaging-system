@@ -34,10 +34,13 @@ add_executable(epoll
   src/server/epoll/server.h
   src/server/epoll/server.cpp
 
-  src/server/epoll/listener.h
-  src/server/epoll/listener.cpp
+  src/server/epoll/event.h
   src/server/epoll/event_loop.h
   src/server/epoll/event_loop.cpp
+  src/server/epoll/event_emitter.h
+  src/server/epoll/event_emitter.cpp
+  src/server/epoll/listener.h
+  src/server/epoll/listener.cpp
   src/server/epoll/handlers.h
   src/server/epoll/handlers.cpp
 )
