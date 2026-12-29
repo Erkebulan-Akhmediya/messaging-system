@@ -1,4 +1,5 @@
 #include "epoll.h"
+#include "event.h"
 #include <cerrno>
 #include <cstring>
 #include <format>
@@ -26,6 +27,19 @@ Epoll::~Epoll()
 Epoll::Epoll(Epoll&& other)
     : m_epoll_fd(std::exchange(other.m_epoll_fd, -1))
 {
+}
+
+std::pair<EventType, EventPayload> Epoll::emit()
+{
+    static std::vector<epoll_event> events = wait();
+    static std::vector<epoll_event>::iterator event_to_emit = events.begin();
+    if (event_to_emit == events.end()) {
+        events = wait();
+        event_to_emit = events.begin();
+    }
+    EventPayload payload = *reinterpret_cast<EventPayload*>(event_to_emit->data.ptr);
+    event_to_emit++;
+    return { EventType::Input, payload };
 }
 
 void Epoll::add(int fd, epoll_event* event)
@@ -59,6 +73,6 @@ std::vector<epoll_event> Epoll::wait()
     if (event_count == -1) {
         throw std::runtime_error(std::format("epoll_wait: {}", std::strerror(errno)));
     }
-    events.reserve(event_count);
+    events.resize(event_count);
     return events;
 }

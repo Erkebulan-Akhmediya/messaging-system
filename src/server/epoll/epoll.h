@@ -1,9 +1,12 @@
 #pragma once
 
+#include "event.h"
+#include "event_emitter.h"
 #include <sys/epoll.h>
+#include <utility>
 #include <vector>
 
-class Epoll {
+class Epoll : public EventEmitter {
 public:
     Epoll();
     ~Epoll();
@@ -12,6 +15,8 @@ public:
     Epoll operator=(const Epoll&) = delete;
 
     Epoll(Epoll&&);
+
+    std::pair<EventType, EventPayload> emit() override;
 
     // TODO: change the wait function to return std::vector<EventPayload>
     // or any collection of some wrapper around event_payload
@@ -22,6 +27,7 @@ public:
     void del(int fd);
 
 private:
-    void ctl(int op, int fd, epoll_event* event);
     int m_epoll_fd;
+
+    void ctl(int op, int fd, epoll_event* event);
 };
