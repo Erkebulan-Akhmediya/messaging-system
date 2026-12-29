@@ -1,24 +1,16 @@
 #pragma once
 
+#include "event_emitter.h"
 #include "socket/socket.h"
 
-struct IListener {
-
-    IListener();
-
-    IListener(const IListener&) = delete;
-    IListener operator=(const IListener&) = delete;
-
-    virtual int listen() const = 0;
-
-    virtual ~IListener() = 0;
-};
-
-class Listener : public IListener {
+class Listener : public EventEmitter {
 public:
     Listener(int port);
 
-    int listen() const override;
+    Listener(const Listener&) = delete;
+    Listener operator=(const Listener&) = delete;
+
+    std::pair<EventType, EventPayload> emit() override;
 
 private:
     const int m_port;

@@ -1,7 +1,5 @@
 #include "listener.h"
-
-IListener::IListener() = default;
-IListener::~IListener() = default;
+#include "event.h"
 
 Listener::Listener(int port)
     : m_port(port)
@@ -11,7 +9,7 @@ Listener::Listener(int port)
     m_socket.listen();
 }
 
-int Listener::listen() const
+std::pair<EventType, EventPayload> Listener::emit()
 {
-    return m_socket.accept();
+    return { EventType::NewConnection, EventPayload { m_socket.accept() } };
 }
