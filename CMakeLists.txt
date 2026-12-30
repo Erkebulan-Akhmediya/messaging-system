@@ -24,8 +24,10 @@ target_include_directories(handler PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 # events library
 add_library(events
-  src/core/events/event_emitter.cpp
-  src/core/events/event_loop.cpp
+  src/core/events/emitter.cpp
+  src/core/events/loop.cpp
+  src/core/events/dispatcher.cpp
+  src/core/events/handler.cpp
 )
 target_include_directories(events PUBLIC ${PROJECT_SOURCE_DIR}/include)
 

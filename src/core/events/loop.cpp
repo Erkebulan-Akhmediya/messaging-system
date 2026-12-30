@@ -5,16 +5,16 @@
 
 EventLoop::EventLoop(
     EventDispatcher& dispatcher,
-    std::vector<EventEmitter*>&& event_emitter)
+    std::vector<EventEmitter*>&& event_emitters)
     : m_dispatcher(dispatcher)
-    , event_emitters(event_emitter)
+    , m_event_emitters(event_emitters)
 {
 }
 
 void EventLoop::run()
 {
     std::vector<std::jthread> listeners;
-    for (EventEmitter* emitter : event_emitters) {
+    for (EventEmitter* emitter : m_event_emitters) {
         std::jthread listener { &EventLoop::listen, this, std::ref(*emitter) };
         listeners.push_back(std::move(listener));
     }

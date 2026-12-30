@@ -43,6 +43,7 @@ struct Handler {
 struct EventDispatcher {
     virtual void dispatch(EventType type, const EventPayload& payload) = 0;
     virtual void register_handler(EventType type, const Handler& handler) = 0;
+    virtual ~EventDispatcher() = 0;
 };
 
 class EventLoop {
@@ -56,7 +57,7 @@ public:
 private:
     EventDispatcher& m_dispatcher;
 
-    std::vector<EventEmitter*> event_emitters;
+    std::vector<EventEmitter*> m_event_emitters;
 
     void listen(EventEmitter& emitter);
 };
