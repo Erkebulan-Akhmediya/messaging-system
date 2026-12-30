@@ -3,14 +3,14 @@
 #include "events/events.h"
 #include "socket/socket.h"
 
-class Listener : public EventEmitter {
+class Listener : public Event::Emitter {
 public:
     Listener(int port);
 
     Listener(const Listener&) = delete;
     Listener operator=(const Listener&) = delete;
 
-    std::pair<EventType, EventPayload> emit() override;
+    std::pair<Event::Type, Event::Payload> emit() override;
 
 private:
     const int m_port;

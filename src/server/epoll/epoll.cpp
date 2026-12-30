@@ -29,7 +29,7 @@ Epoll::Epoll(Epoll&& other)
 {
 }
 
-std::pair<EventType, EventPayload> Epoll::emit()
+std::pair<Event::Type, Event::Payload> Epoll::emit()
 {
     static std::vector<epoll_event> events = wait();
     static std::vector<epoll_event>::iterator event_to_emit = events.begin();
@@ -37,9 +37,9 @@ std::pair<EventType, EventPayload> Epoll::emit()
         events = wait();
         event_to_emit = events.begin();
     }
-    EventPayload payload = *reinterpret_cast<EventPayload*>(event_to_emit->data.ptr);
+    Event::Payload payload = *reinterpret_cast<Event::Payload*>(event_to_emit->data.ptr);
     event_to_emit++;
-    return { EventType::Input, payload };
+    return { Event::Type::Input, payload };
 }
 
 void Epoll::add(int fd, epoll_event* event)

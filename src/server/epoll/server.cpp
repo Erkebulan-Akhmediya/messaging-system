@@ -29,7 +29,7 @@ void Server::listen(int port)
             std::cout << "a client connected\n";
             epoll_event event {
                 .events = EPOLLIN,
-                .data { .ptr = new EventPayload(client_socket_fd) },
+                .data { .ptr = new Event::Payload(client_socket_fd) },
             };
             m_epoll.add(client_socket_fd, &event);
         } catch (const std::exception& e) {
@@ -58,7 +58,7 @@ void Server::wait_events()
 
 void Server::handle_event(const epoll_event& event)
 {
-    EventPayload& payload = *reinterpret_cast<EventPayload*>(event.data.ptr);
+    Event::Payload& payload = *reinterpret_cast<Event::Payload*>(event.data.ptr);
     try {
         if ((event.events & EPOLLIN) == EPOLLIN) {
             handle_input_event(payload);
@@ -68,7 +68,7 @@ void Server::handle_event(const epoll_event& event)
     }
 }
 
-void Server::handle_input_event(const EventPayload& payload)
+void Server::handle_input_event(const Event::Payload& payload)
 {
     Message message = read_message(WeakSocket { payload.fd });
     std::cout << message << '\n';
@@ -76,7 +76,7 @@ void Server::handle_input_event(const EventPayload& payload)
     handle_message(message);
 }
 
-void Server::handle_close_event(const EventPayload& payload)
+void Server::handle_close_event(const Event::Payload& payload)
 {
     m_epoll.del(payload.fd);
 }

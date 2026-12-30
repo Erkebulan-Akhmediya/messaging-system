@@ -9,7 +9,7 @@ Listener::Listener(int port)
     m_socket.listen();
 }
 
-std::pair<EventType, EventPayload> Listener::emit()
+std::pair<Event::Type, Event::Payload> Listener::emit()
 {
-    return { EventType::NewConnection, EventPayload { m_socket.accept() } };
+    return { Event::Type::NewConnection, Event::Payload { m_socket.accept() } };
 }

@@ -1,3 +1,7 @@
 #include "events/events.h"
 
-EventEmitter::~EventEmitter() = default;
+namespace Event {
+
+Emitter::~Emitter() = default;
+
+}

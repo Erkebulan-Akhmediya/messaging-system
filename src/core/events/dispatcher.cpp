@@ -1,3 +1,7 @@
 #include "events/events.h"
 
-EventDispatcher::~EventDispatcher() = default;
+namespace Event {
+
+Dispatcher::~Dispatcher() = default;
+
+}

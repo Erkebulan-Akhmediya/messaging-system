@@ -3,61 +3,65 @@
 #include <string>
 #include <vector>
 
-struct EventPayload {
+namespace Event {
+
+struct Payload {
     int fd;
     std::string msg;
 
-    explicit EventPayload(int new_fd)
+    explicit Payload(int new_fd)
         : fd(new_fd)
     {
     }
 
-    explicit EventPayload(int new_fd, const std::string& new_msg)
+    explicit Payload(int new_fd, const std::string& new_msg)
         : fd(new_fd)
         , msg(new_msg)
     {
     }
 };
 
-enum class EventType {
+enum class Type {
     NewConnection,
     Input,
 };
 
-struct EventEmitter {
+struct Emitter {
 
-    EventEmitter() = default;
+    Emitter() = default;
 
-    EventEmitter(const EventEmitter&) = delete;
-    EventEmitter operator=(const EventEmitter&) = delete;
+    Emitter(const Emitter&) = delete;
+    Emitter operator=(const Emitter&) = delete;
 
-    virtual std::pair<EventType, EventPayload> emit() = 0;
-    virtual ~EventEmitter() = 0;
+    virtual std::pair<Type, Payload> emit() = 0;
+    virtual ~Emitter() = 0;
 };
 
 struct Handler {
-    virtual void handle(const EventPayload& payload) const = 0;
+    virtual void handle(const Payload& payload) const = 0;
     virtual ~Handler() = 0;
 };
 
-struct EventDispatcher {
-    virtual void dispatch(EventType type, const EventPayload& payload) = 0;
-    virtual void register_handler(EventType type, const Handler& handler) = 0;
-    virtual ~EventDispatcher() = 0;
+struct Dispatcher {
+    virtual void dispatch(Type type, const Payload& payload) = 0;
+    virtual void register_handler(Type type, const Handler& handler) = 0;
+    virtual ~Dispatcher() = 0;
 };
 
-class EventLoop {
+class Loop {
 public:
-    EventLoop(
-        EventDispatcher& dispatcher,
-        std::vector<EventEmitter*>&& event_emitters);
+    Loop(
+        Dispatcher& dispatcher,
+        std::vector<Emitter*>&& event_emitters);
 
     void run();
 
 private:
-    EventDispatcher& m_dispatcher;
+    Dispatcher& m_dispatcher;
 
-    std::vector<EventEmitter*> m_event_emitters;
+    std::vector<Emitter*> m_event_emitters;
 
-    void listen(EventEmitter& emitter);
+    void listen(Emitter& emitter);
+};
+
 };

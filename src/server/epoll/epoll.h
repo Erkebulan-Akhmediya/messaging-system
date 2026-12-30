@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-class Epoll : public EventEmitter {
+class Epoll : public Event::Emitter {
 public:
     Epoll();
     ~Epoll();
@@ -15,7 +15,7 @@ public:
 
     Epoll(Epoll&&);
 
-    std::pair<EventType, EventPayload> emit() override;
+    std::pair<Event::Type, Event::Payload> emit() override;
 
     std::vector<epoll_event> wait();
     void add(int fd, epoll_event* event);

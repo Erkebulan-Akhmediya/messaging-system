@@ -20,11 +20,11 @@ public:
 private:
     void handle_event(const epoll_event& event);
 
-    void handle_input_event(const EventPayload& payload);
+    void handle_input_event(const Event::Payload& payload);
 
-    void handle_output_event(const EventPayload& payload);
+    void handle_output_event(const Event::Payload& payload);
 
-    void handle_close_event(const EventPayload& payload);
+    void handle_close_event(const Event::Payload& payload);
 
     Epoll m_epoll;
 };
