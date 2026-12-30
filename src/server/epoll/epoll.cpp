@@ -42,22 +42,22 @@ std::pair<Event::Type, Event::Payload> Epoll::emit()
     return { Event::Type::Input, payload };
 }
 
-void Epoll::add(int fd, epoll_event* event)
+void Epoll::add(int fd, epoll_event* event) const
 {
     ctl(EPOLL_CTL_ADD, fd, event);
 }
 
-void Epoll::mod(int fd, epoll_event* event)
+void Epoll::mod(int fd, epoll_event* event) const
 {
     ctl(EPOLL_CTL_MOD, fd, event);
 }
 
-void Epoll::del(int fd)
+void Epoll::del(int fd) const
 {
     ctl(EPOLL_CTL_DEL, fd, nullptr);
 }
 
-void Epoll::ctl(int op, int fd, epoll_event* event)
+void Epoll::ctl(int op, int fd, epoll_event* event) const
 {
     int res = epoll_ctl(m_epoll_fd, op, fd, event);
     if (res != 0) {
@@ -65,7 +65,7 @@ void Epoll::ctl(int op, int fd, epoll_event* event)
     }
 }
 
-std::vector<epoll_event> Epoll::wait()
+std::vector<epoll_event> Epoll::wait() const
 {
     constexpr int max_events = 100;
     std::vector<epoll_event> events(max_events);

@@ -17,13 +17,13 @@ public:
 
     std::pair<Event::Type, Event::Payload> emit() override;
 
-    std::vector<epoll_event> wait();
-    void add(int fd, epoll_event* event);
-    void mod(int fd, epoll_event* event);
-    void del(int fd);
+    std::vector<epoll_event> wait() const;
+    void add(int fd, epoll_event* event) const;
+    void mod(int fd, epoll_event* event) const;
+    void del(int fd) const;
 
 private:
     int m_epoll_fd;
 
-    void ctl(int op, int fd, epoll_event* event);
+    void ctl(int op, int fd, epoll_event* event) const;
 };
