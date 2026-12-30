@@ -3,7 +3,7 @@
 #include "events/events.h"
 #include <unordered_map>
 
-class Dispatcher : public Event::Dispatcher {
+class EventDispatcher : public Event::Dispatcher {
 public:
     void dispatch(Event::Type type, const Event::Payload& payload) override;
 
@@ -11,9 +11,4 @@ public:
 
 private:
     std::unordered_map<Event::Type, const Event::Handler&> m_handler_registry;
-};
-
-class InputHandler : public Event::Handler {
-public:
-    void handle(const Event::Payload& payload) const override;
 };
