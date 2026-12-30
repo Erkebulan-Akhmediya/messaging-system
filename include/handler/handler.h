@@ -1,8 +1,10 @@
 #pragma once
 
 #include "socket/socket.h"
+#include <cstdint>
 #include <ostream>
 #include <string>
+#include <vector>
 
 enum class MessageType : char {
     Publish = 'p',
@@ -14,6 +16,12 @@ enum class MessageType : char {
 struct Message {
     MessageType type;
     std::string payload;
+    WeakSocket sender;
+};
+
+struct Message2 {
+    MessageType type;
+    std::vector<uint8_t> payload;
     WeakSocket sender;
 };
 
