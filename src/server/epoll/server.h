@@ -1,7 +1,7 @@
 #pragma once
 
 #include "epoll.h"
-#include "event.h"
+#include "events/events.h"
 #include <sys/epoll.h>
 
 class Server {

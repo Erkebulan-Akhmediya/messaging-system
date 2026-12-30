@@ -1,3 +1,3 @@
-#include "event_emitter.h"
+#include "events/events.h"
 
 EventEmitter::~EventEmitter() = default;

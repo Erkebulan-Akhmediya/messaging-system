@@ -20,7 +20,14 @@ target_include_directories(socket PUBLIC ${PROJECT_SOURCE_DIR}/include)
 # handler library
 add_library(handler src/core/handler.cpp)
 target_link_libraries(handler PRIVATE socket)
-target_include_directories(socket PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_include_directories(handler PUBLIC ${PROJECT_SOURCE_DIR}/include)
+
+# events library
+add_library(events
+  src/core/events/event_emitter.cpp
+  src/core/events/event_loop.cpp
+)
+target_include_directories(events PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 # threads server executable
 add_executable(threads src/server/threads/main.cpp)
@@ -34,14 +41,9 @@ add_executable(epoll
   src/server/epoll/server.h
   src/server/epoll/server.cpp
 
-  src/server/epoll/event.h
-  src/server/epoll/event_loop.h
-  src/server/epoll/event_loop.cpp
-  src/server/epoll/event_emitter.h
-  src/server/epoll/event_emitter.cpp
   src/server/epoll/listener.h
   src/server/epoll/listener.cpp
   src/server/epoll/handlers.h
   src/server/epoll/handlers.cpp
 )
-target_link_libraries(epoll PRIVATE handler socket)
+target_link_libraries(epoll PRIVATE handler socket events)

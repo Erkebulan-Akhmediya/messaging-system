@@ -1,18 +1,13 @@
 #pragma once
 
-#include "event.h"
+#include "events/events.h"
 #include <unordered_map>
 
-struct Handler {
-    virtual void handle(const EventPayload& payload) const;
-    virtual ~Handler();
-};
-
-class Dispatcher {
+class Dispatcher : public EventDispatcher {
 public:
-    void dispatch(EventType type, const EventPayload& payload);
+    void dispatch(EventType type, const EventPayload& payload) override;
 
-    void register_handler(EventType type, const Handler& handler);
+    void register_handler(EventType type, const Handler& handler) override;
 
 private:
     std::unordered_map<EventType, const Handler&> m_handler_registry;

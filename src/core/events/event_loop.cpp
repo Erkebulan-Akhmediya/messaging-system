@@ -1,15 +1,12 @@
-#include "event_loop.h"
-#include "event_emitter.h"
-#include "handlers.h"
-#include <functional>
+#include "events/events.h"
 #include <sys/epoll.h>
 #include <thread>
 #include <vector>
 
 EventLoop::EventLoop(
-    Dispatcher&& dispatcher,
+    EventDispatcher& dispatcher,
     std::vector<EventEmitter*>&& event_emitter)
-    : m_dispatcher(std::move(dispatcher))
+    : m_dispatcher(dispatcher)
     , event_emitters(event_emitter)
 {
 }

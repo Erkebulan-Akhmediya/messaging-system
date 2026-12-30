@@ -1,5 +1,4 @@
 #include "handlers.h"
-#include "server.h"
 
 void Dispatcher::dispatch(EventType type, const EventPayload& payload)
 {
