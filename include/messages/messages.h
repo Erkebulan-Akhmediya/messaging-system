@@ -12,12 +12,12 @@ enum class MessageType : char {
     CreateTopic = 'c',
 };
 
-struct Message2 {
+struct Message {
     MessageType type;
     std::vector<uint8_t> payload;
     WeakSocket sender;
 };
 
-std::ostream& operator<<(std::ostream& os, const Message2& message);
+std::ostream& operator<<(std::ostream& os, const Message& message);
 
-Message2 read_message(const SocketOperator& client_socket);
+Message read_message(const SocketOperator& client_socket);

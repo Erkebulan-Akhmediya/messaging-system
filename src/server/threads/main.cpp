@@ -15,7 +15,7 @@
 
 void handle_message(const UniqueSocket& client_socket)
 {
-    Message2 message = read_message(client_socket);
+    Message message = read_message(client_socket);
     std::cout << message << '\n';
 
     client_socket.write(std::vector<uint8_t>(message.payload.begin(), message.payload.end()));

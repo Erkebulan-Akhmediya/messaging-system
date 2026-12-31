@@ -2,7 +2,7 @@
 #include "handlers.h"
 #include "messages/messages.h"
 
-void MessageDispatcher::dispatch(const Message2& message) const
+void MessageDispatcher::dispatch(const Message& message) const
 {
     m_handler_registry.at(message.type).handle(message);
 }

@@ -18,13 +18,13 @@ using Subscribers = std::unordered_set<int>;
 
 std::unordered_map<Topic, Subscribers> g_topic_registry;
 
-void CreateTopicHandler::handle(const Message2& message) const
+void CreateTopicHandler::handle(const Message& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
     g_topic_registry.emplace(topic, Subscribers {});
 }
 
-void PublishHandler::handle(const Message2& message) const
+void PublishHandler::handle(const Message& message) const
 {
     uint32_t topic_len = *reinterpret_cast<const uint32_t*>(message.payload.data());
     topic_len = ntohl(topic_len);
@@ -53,13 +53,13 @@ void PublishHandler::handle(const Message2& message) const
     }
 }
 
-void SubscribeHandler::handle(const Message2& message) const
+void SubscribeHandler::handle(const Message& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
     g_topic_registry.at(topic).insert(message.sender.get());
 }
 
-void UnsubscribeHandler::handle(const Message2& message) const
+void UnsubscribeHandler::handle(const Message& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
     g_topic_registry.at(topic).erase(message.sender.get());

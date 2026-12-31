@@ -6,7 +6,7 @@
 
 class MessageDispatcher {
 public:
-    void dispatch(const Message2& message) const;
+    void dispatch(const Message& message) const;
     void register_handler(MessageType type, const MessageHandler& handler);
 
 private:

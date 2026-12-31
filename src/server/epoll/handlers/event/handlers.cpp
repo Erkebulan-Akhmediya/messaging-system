@@ -58,7 +58,7 @@ void InputHandler::handle(const Event::Payload& payload) const
     };
 
     std::vector<uint8_t> msg_payload = client_socket.read(msg_payload_len);
-    Message2 message {
+    Message message {
         .type = msg_type,
         .payload = msg_payload,
         .sender = client_socket,
