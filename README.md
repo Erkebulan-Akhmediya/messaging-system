@@ -26,6 +26,8 @@ payloads for different types:
   - rest: message to publish
 - subscribe:
   - payload length bytes: topic name
+- unsubscribe:
+  - payload length bytes: topic name
 
 ### Response
 protocol:

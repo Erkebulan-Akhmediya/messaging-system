@@ -21,3 +21,8 @@ class SubscribeHandler : public MessageHandler {
 public:
     void handle(const Message2& message) const override;
 };
+
+class UnsubscribeHandler : public MessageHandler {
+public:
+    void handle(const Message2& message) const override;
+};

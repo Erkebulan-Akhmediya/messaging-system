@@ -8,8 +8,12 @@
 // base class for all the wrappers
 class SocketWrapper {
 public:
+    static size_t hash(const SocketWrapper& socket);
+
     explicit SocketWrapper(int socket_fd);
     int get() const;
+
+    bool operator==(const SocketWrapper& other);
 
 protected:
     int m_socket_fd;

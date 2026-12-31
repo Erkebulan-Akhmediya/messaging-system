@@ -2,24 +2,25 @@
 #include "handlers.h"
 #include "socket/socket.h"
 #include <cstdint>
-#include <exception>
 #include <format>
 #include <iostream>
 #include <netinet/in.h>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 MessageHandler::~MessageHandler() = default;
 
 using Topic = std::string;
+using Subscribers = std::unordered_set<WeakSocket, decltype(&WeakSocket::hash)>;
 
-std::unordered_map<Topic, std::vector<WeakSocket>> g_topic_registry;
+std::unordered_map<Topic, Subscribers> g_topic_registry;
 
 void CreateTopicHandler::handle(const Message2& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
-    g_topic_registry.insert({ topic, {} });
+    g_topic_registry.emplace(topic, Subscribers {});
 }
 
 void PublishHandler::handle(const Message2& message) const
@@ -36,7 +37,7 @@ void PublishHandler::handle(const Message2& message) const
         message.payload.end()
     };
 
-    std::vector<WeakSocket>& subscribers = g_topic_registry.at(topic);
+    Subscribers& subscribers = g_topic_registry.at(topic);
     for (WeakSocket subscriber : subscribers) {
         try {
             subscriber.write(msg_txt_bytes);
@@ -54,5 +55,11 @@ void PublishHandler::handle(const Message2& message) const
 void SubscribeHandler::handle(const Message2& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
-    g_topic_registry.at(topic).push_back(message.sender);
+    g_topic_registry.at(topic).insert(message.sender);
+}
+
+void UnsubscribeHandler::handle(const Message2& message) const
+{
+    Topic topic { message.payload.begin(), message.payload.end() };
+    g_topic_registry.at(topic).erase(message.sender);
 }
