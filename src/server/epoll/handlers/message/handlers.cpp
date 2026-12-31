@@ -1,10 +1,11 @@
-#include "handler/handler.h"
 #include "handlers.h"
+#include "handler/handler.h"
 #include "socket/socket.h"
 #include <cstdint>
 #include <format>
 #include <iostream>
 #include <netinet/in.h>
+#include <ranges>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -13,7 +14,7 @@
 MessageHandler::~MessageHandler() = default;
 
 using Topic = std::string;
-using Subscribers = std::unordered_set<WeakSocket, decltype(&WeakSocket::hash)>;
+using Subscribers = std::unordered_set<int>;
 
 std::unordered_map<Topic, Subscribers> g_topic_registry;
 
@@ -38,7 +39,7 @@ void PublishHandler::handle(const Message2& message) const
     };
 
     Subscribers& subscribers = g_topic_registry.at(topic);
-    for (WeakSocket subscriber : subscribers) {
+    for (WeakSocket subscriber : subscribers | std::ranges::views::transform([](int s) { return WeakSocket { s }; })) {
         try {
             subscriber.write(msg_txt_bytes);
         } catch (const std::exception& e) {
@@ -55,11 +56,11 @@ void PublishHandler::handle(const Message2& message) const
 void SubscribeHandler::handle(const Message2& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
-    g_topic_registry.at(topic).insert(message.sender);
+    g_topic_registry.at(topic).insert(message.sender.get());
 }
 
 void UnsubscribeHandler::handle(const Message2& message) const
 {
     Topic topic { message.payload.begin(), message.payload.end() };
-    g_topic_registry.at(topic).erase(message.sender);
+    g_topic_registry.at(topic).erase(message.sender.get());
 }

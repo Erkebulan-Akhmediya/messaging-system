@@ -3,7 +3,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
-#include <thread>
 
 int main(int argc, char* argv[])
 {
@@ -22,8 +21,6 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    Server server;
-    std::thread worker(&Server::wait_events, &server);
-    server.listen(port);
-    worker.join();
+    Server2 server { port };
+    server.run();
 }

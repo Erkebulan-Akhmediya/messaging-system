@@ -49,5 +49,9 @@ add_executable(epoll
   src/server/epoll/handlers/event/dispatcher.cpp
   src/server/epoll/handlers/event/handlers.h
   src/server/epoll/handlers/event/handlers.cpp
+  src/server/epoll/handlers/message/dispatcher.h
+  src/server/epoll/handlers/message/dispatcher.cpp
+  src/server/epoll/handlers/message/handlers.h
+  src/server/epoll/handlers/message/handlers.cpp
 )
 target_link_libraries(epoll PRIVATE handler socket events)

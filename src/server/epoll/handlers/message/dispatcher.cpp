@@ -7,7 +7,7 @@ void MessageDispatcher::dispatch(const Message2& message) const
     m_handler_registry.at(message.type).handle(message);
 }
 
-void MessageDispatcher::register_handler(MessageType type, MessageHandler& handler)
+void MessageDispatcher::register_handler(MessageType type, const MessageHandler& handler)
 {
     m_handler_registry.insert({ type, handler });
 }
