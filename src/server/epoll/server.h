@@ -5,17 +5,16 @@
 #include "handlers/event/dispatcher.h"
 #include "handlers/message/dispatcher.h"
 #include "listener.h"
-#include <sys/epoll.h>
 
-class Server2 {
+class Server {
 public:
-    Server2(int port);
+    Server(int port);
 
-    Server2(const Server2&) = delete;
-    Server2 operator=(const Server2&) = delete;
+    Server(const Server&) = delete;
+    Server operator=(const Server&) = delete;
 
     // TODO: maybe add move constructor
-    Server2(Server2&&) = delete;
+    Server(Server&&) = delete;
 
     void run();
 

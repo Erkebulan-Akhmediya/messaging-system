@@ -21,6 +21,6 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    Server2 server { port };
+    Server server { port };
     server.run();
 }

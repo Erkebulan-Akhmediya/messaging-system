@@ -7,16 +7,9 @@
 #include "handlers/message/dispatcher.h"
 #include "handlers/message/handlers.h"
 #include "listener.h"
-#include <cerrno>
-#include <cstdio>
-#include <cstring>
-#include <sys/epoll.h>
-#include <unistd.h>
 #include <vector>
 
-/* --- Server 2 --- */
-
-Server2::Server2(int port)
+Server::Server(int port)
     : m_epoll {}
     , m_listener { port }
     , m_message_dispatcher {}
@@ -32,7 +25,7 @@ Server2::Server2(int port)
     m_event_dispatcher.register_handler(Event::Type::Input, InputHandler { m_message_dispatcher });
 }
 
-void Server2::run()
+void Server::run()
 {
     m_event_loop.run();
 }
