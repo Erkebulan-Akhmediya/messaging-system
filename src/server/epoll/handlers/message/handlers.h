@@ -3,6 +3,11 @@
 #include "handler/handler.h"
 
 struct MessageHandler {
-    virtual void handle(const Message2& message) = 0;
+    virtual void handle(const Message2& message) const = 0;
     virtual ~MessageHandler() = 0;
+};
+
+class CreateTopicHandler : public MessageHandler {
+public:
+    void handle(const Message2& message) const override;
 };
