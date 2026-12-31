@@ -14,16 +14,16 @@
 #include <unistd.h>
 #include <vector>
 
-std::ostream& operator<<(std::ostream& os, const Message& message)
+std::ostream& operator<<(std::ostream& os, const Message2& message)
 {
     return os << std::format(
                "len: {}, type: {}, payload: {}",
                message.payload.size(),
                static_cast<std::underlying_type_t<MessageType>>(message.type),
-               message.payload);
+               std::string { message.payload.begin(), message.payload.end() });
 }
 
-Message read_message(const SocketOperator& client_socket)
+Message2 read_message(const SocketOperator& client_socket)
 {
     std::vector<uint8_t> payload_len_bytes = client_socket.read(4);
     int* payload_len = reinterpret_cast<int*>(const_cast<uint8_t*>(payload_len_bytes.data()));
@@ -53,7 +53,7 @@ Message read_message(const SocketOperator& client_socket)
     std::vector<uint8_t> payload = client_socket.read(*payload_len);
     return {
         .type = type,
-        .payload = std::string(payload.begin(), payload.end()),
+        .payload = payload,
         .sender = WeakSocket { client_socket.get() }
     };
 }

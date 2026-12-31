@@ -3,7 +3,6 @@
 #include "socket/socket.h"
 #include <cstdint>
 #include <ostream>
-#include <string>
 #include <vector>
 
 enum class MessageType : char {
@@ -13,18 +12,12 @@ enum class MessageType : char {
     CreateTopic = 'c',
 };
 
-struct Message {
-    MessageType type;
-    std::string payload;
-    WeakSocket sender;
-};
-
 struct Message2 {
     MessageType type;
     std::vector<uint8_t> payload;
     WeakSocket sender;
 };
 
-std::ostream& operator<<(std::ostream& os, const Message& message);
+std::ostream& operator<<(std::ostream& os, const Message2& message);
 
-Message read_message(const SocketOperator& client_socket);
+Message2 read_message(const SocketOperator& client_socket);
