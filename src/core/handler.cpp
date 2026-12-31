@@ -12,7 +12,6 @@
 #include <string>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <unordered_map>
 #include <vector>
 
 std::ostream& operator<<(std::ostream& os, const Message& message)
@@ -57,63 +56,4 @@ Message read_message(const SocketOperator& client_socket)
         .payload = std::string(payload.begin(), payload.end()),
         .sender = WeakSocket { client_socket.get() }
     };
-}
-
-std::pmr::unordered_map<std::string, std::vector<WeakSocket>> topic_registry;
-
-void handle_create_topic_message(const std::string& payload)
-{
-    const std::string& topic = payload; // simply refering to payload as topic makes more sense
-    if (topic_registry.contains(topic)) // TODO: let a client know that the topic already exists
-        return;
-    std::cout << "adding a new topic: " << topic << '\n';
-    topic_registry[topic] = std::vector<WeakSocket> {};
-}
-
-void handle_publish_message(const std::string& payload)
-{
-    uint32_t topic_name_len = *reinterpret_cast<const uint32_t*>(payload.data());
-    topic_name_len = ntohl(topic_name_len);
-    std::string topic_name = payload.substr(4, topic_name_len);
-    if (!topic_registry.contains(topic_name)) {
-        throw std::runtime_error("no such topic: " + topic_name);
-    }
-    std::string out_payload = payload.substr(4 + topic_name_len);
-    std::cout << "publishing a message: " << out_payload << '\n';
-    for (const WeakSocket& subscriber : topic_registry[topic_name]) {
-        uint32_t out_payload_len = static_cast<uint32_t>(out_payload.size());
-        out_payload_len = htonl(out_payload_len);
-        uint8_t* out_payload_len_bytes = reinterpret_cast<uint8_t*>(&out_payload_len);
-        subscriber.write({ out_payload_len_bytes, out_payload_len_bytes + 4 });
-        subscriber.write({ out_payload.begin(), out_payload.end() });
-    }
-}
-
-void handle_subscribe_message(WeakSocket subscriber, const std::string& payload)
-{
-    const std::string& topic_name = payload;
-    if (!topic_registry.contains(topic_name)) {
-        throw std::runtime_error("no such topic: " + topic_name);
-    }
-    topic_registry[topic_name].push_back(subscriber);
-}
-
-void handle_unsubscribe_message(const std::string& payload) { }
-
-void handle_message(const Message& message)
-{
-    switch (message.type) {
-    case MessageType::CreateTopic:
-        handle_create_topic_message(message.payload);
-        break;
-    case MessageType::Publish:
-        handle_publish_message(message.payload);
-        break;
-    case MessageType::Subscribe:
-        handle_subscribe_message(message.sender, message.payload);
-        break;
-    case MessageType::Unsubscribe:
-        handle_unsubscribe_message(message.payload);
-        break;
-    }
 }

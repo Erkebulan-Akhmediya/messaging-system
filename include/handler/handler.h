@@ -28,5 +28,3 @@ struct Message2 {
 std::ostream& operator<<(std::ostream& os, const Message& message);
 
 Message read_message(const SocketOperator& client_socket);
-
-void handle_message(const Message& message);
