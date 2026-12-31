@@ -1,6 +1,6 @@
 #include "dispatcher.h"
-#include "handler/handler.h"
 #include "handlers.h"
+#include "messages/messages.h"
 
 void MessageDispatcher::dispatch(const Message2& message) const
 {

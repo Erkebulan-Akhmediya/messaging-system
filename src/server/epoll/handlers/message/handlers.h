@@ -1,6 +1,6 @@
 #pragma once
 
-#include "handler/handler.h"
+#include "messages/messages.h"
 
 struct MessageHandler {
     virtual void handle(const Message2& message) const = 0;

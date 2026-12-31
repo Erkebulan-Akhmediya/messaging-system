@@ -1,12 +1,12 @@
 #include "server.h"
 #include "epoll.h"
 #include "events/events.h"
-#include "handler/handler.h"
 #include "handlers/event/dispatcher.h"
 #include "handlers/event/handlers.h"
 #include "handlers/message/dispatcher.h"
 #include "handlers/message/handlers.h"
 #include "listener.h"
+#include "messages/messages.h"
 #include <vector>
 
 Server::Server(int port)

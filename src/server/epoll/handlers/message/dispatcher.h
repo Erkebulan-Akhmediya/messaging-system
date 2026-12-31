@@ -1,7 +1,7 @@
 #pragma once
 
-#include "handler/handler.h"
 #include "handlers.h"
+#include "messages/messages.h"
 #include <unordered_map>
 
 class MessageDispatcher {
