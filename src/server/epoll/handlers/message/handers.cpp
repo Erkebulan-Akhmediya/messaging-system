@@ -2,6 +2,9 @@
 #include "handlers.h"
 #include "socket/socket.h"
 #include <cstdint>
+#include <exception>
+#include <format>
+#include <iostream>
 #include <netinet/in.h>
 #include <string>
 #include <unordered_map>
@@ -35,6 +38,21 @@ void PublishHandler::handle(const Message2& message) const
 
     std::vector<WeakSocket>& subscribers = g_topic_registry.at(topic);
     for (WeakSocket subscriber : subscribers) {
-        subscriber.write(msg_txt_bytes);
+        try {
+            subscriber.write(msg_txt_bytes);
+        } catch (const std::exception& e) {
+            std::string msg_txt { msg_txt_bytes.begin(), msg_txt_bytes.end() };
+            std::cerr << std::format(
+                "failed to send to a subscriber ({}) the message ({}): ",
+                subscriber.get(),
+                msg_txt);
+            std::cerr << e.what() << '\n';
+        }
     }
+}
+
+void SubscribeHandler::handle(const Message2& message) const
+{
+    Topic topic { message.payload.begin(), message.payload.end() };
+    g_topic_registry.at(topic).push_back(message.sender);
 }
