@@ -59,3 +59,5 @@ add_executable(epoll
   src/server/epoll/server.cpp
 )
 target_link_libraries(epoll PRIVATE messages socket events)
+target_compile_options(epoll PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+target_link_options(epoll PRIVATE -fsanitize=address)

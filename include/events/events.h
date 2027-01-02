@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -44,7 +45,7 @@ struct Handler {
 
 struct Dispatcher {
     virtual void dispatch(Type type, const Payload& payload) = 0;
-    virtual void register_handler(Type type, const Handler& handler) = 0;
+    virtual void register_handler(Type type, std::unique_ptr<Handler> handler) = 0;
     virtual ~Dispatcher() = 0;
 };
 

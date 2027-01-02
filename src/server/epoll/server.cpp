@@ -7,6 +7,7 @@
 #include "handlers/message/handlers.h"
 #include "listener.h"
 #include "messages/messages.h"
+#include <memory>
 #include <vector>
 
 Server::Server(int port)
@@ -21,8 +22,11 @@ Server::Server(int port)
     m_message_dispatcher.register_handler(MessageType::Subscribe, SubscribeHandler {});
     m_message_dispatcher.register_handler(MessageType::Unsubscribe, UnsubscribeHandler {});
 
-    m_event_dispatcher.register_handler(Event::Type::NewConnection, NewConnHandler { m_epoll });
-    m_event_dispatcher.register_handler(Event::Type::Input, InputHandler { m_message_dispatcher });
+    std::unique_ptr<NewConnHandler> new_conn_handler = std::make_unique<NewConnHandler>(m_epoll);
+    std::unique_ptr<InputHandler> input_handler = std::make_unique<InputHandler>(m_message_dispatcher);
+
+    m_event_dispatcher.register_handler(Event::Type::NewConnection, std::move(new_conn_handler));
+    m_event_dispatcher.register_handler(Event::Type::Input, std::move(input_handler));
 }
 
 void Server::run()
