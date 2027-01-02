@@ -17,10 +17,15 @@ Server::Server(int port)
     , m_event_dispatcher {}
     , m_event_loop { m_event_dispatcher, { &m_epoll, &m_listener } }
 {
-    m_message_dispatcher.register_handler(MessageType::CreateTopic, CreateTopicHandler {});
-    m_message_dispatcher.register_handler(MessageType::Publish, PublishHandler {});
-    m_message_dispatcher.register_handler(MessageType::Subscribe, SubscribeHandler {});
-    m_message_dispatcher.register_handler(MessageType::Unsubscribe, UnsubscribeHandler {});
+    std::unique_ptr<CreateTopicHandler> create_topic_handler = std::make_unique<CreateTopicHandler>();
+    std::unique_ptr<PublishHandler> publish_handler = std::make_unique<PublishHandler>();
+    std::unique_ptr<SubscribeHandler> subscribe_handler = std::make_unique<SubscribeHandler>();
+    std::unique_ptr<UnsubscribeHandler> unsubscribe_handler = std::make_unique<UnsubscribeHandler>();
+
+    m_message_dispatcher.register_handler(MessageType::CreateTopic, std::move(create_topic_handler));
+    m_message_dispatcher.register_handler(MessageType::Publish, std::move(publish_handler));
+    m_message_dispatcher.register_handler(MessageType::Subscribe, std::move(subscribe_handler));
+    m_message_dispatcher.register_handler(MessageType::Unsubscribe, std::move(unsubscribe_handler));
 
     std::unique_ptr<NewConnHandler> new_conn_handler = std::make_unique<NewConnHandler>(m_epoll);
     std::unique_ptr<InputHandler> input_handler = std::make_unique<InputHandler>(m_message_dispatcher);

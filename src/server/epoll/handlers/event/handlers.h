@@ -16,10 +16,10 @@ private:
 
 class InputHandler : public Event::Handler {
 public:
-    InputHandler(MessageDispatcher dispatcher);
+    InputHandler(const MessageDispatcher& dispatcher);
 
     void handle(const Event::Payload& payload) const override;
 
 private:
-    const MessageDispatcher m_dispatcher;
+    const MessageDispatcher& m_dispatcher;
 };

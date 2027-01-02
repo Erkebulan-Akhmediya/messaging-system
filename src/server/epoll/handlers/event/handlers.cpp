@@ -22,7 +22,7 @@ void NewConnHandler::handle(const Event::Payload& payload) const
     m_epoll.add(payload.fd, &event);
 }
 
-InputHandler::InputHandler(MessageDispatcher dispatcher)
+InputHandler::InputHandler(const MessageDispatcher& dispatcher)
     : m_dispatcher(dispatcher)
 {
 }

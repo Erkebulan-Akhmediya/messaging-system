@@ -4,10 +4,10 @@
 
 void MessageDispatcher::dispatch(const Message& message) const
 {
-    m_handler_registry.at(message.type).handle(message);
+    m_handler_registry.at(message.type)->handle(message);
 }
 
-void MessageDispatcher::register_handler(MessageType type, const MessageHandler& handler)
+void MessageDispatcher::register_handler(MessageType type, std::unique_ptr<const MessageHandler> handler)
 {
-    m_handler_registry.insert({ type, handler });
+    m_handler_registry.insert({ type, std::move(handler) });
 }
